@@ -509,6 +509,8 @@ button:active{transform:translateY(1px)}
 .postHead .link{min-height:38px}
 #result .postCopy{background:#e7f1e0;color:#325849}
 #result .postTip{font-size:14px;color:#4f4231}
+#htmlSave,#result .htmlSave{width:100%;margin-top:10px;min-height:46px;color:#355842;background:#f0f4df;border:1px solid #bccbad;font-size:15px}
+.htmlHint{font-size:14px;line-height:1.55;color:#604933;margin:8px 2px 0;word-break:keep-all}
 #quickView{display:none}
 @media(max-width:960px){
  #quickView{display:flex}
@@ -674,6 +676,8 @@ button:active{transform:translateY(1px)}
    <button class="center" id="single" aria-label="현재 슬라이드 저장 (PNG)"><span data-icon="download"></span>현재 장 저장 (PNG)</button>
    <button class="center" id="all" aria-label="5장 전체 일괄 저장 (ZIP)"><span data-icon="zip"></span><span id="zipLabel">5장 전체 저장 (ZIP)</span></button>
   </div>
+  <button class="btn" id="htmlSave"><span data-icon="download"></span>사진 5장과 게시글 HTML로 저장</button>
+  <p class="htmlHint">인스타그램에는 사진이나 영상을 올려 주세요. 영상도 HTML에 담으려면 먼저 ‘15초 영상 만들기’를 누르세요.</p>
   <div class="caption">
    <div class="between"><h3>추천 캡션 &amp; 해시태그</h3><button class="btn" id="copy"><span data-icon="copy"></span>원클릭 복사</button></div>
    <div id="captionHint"></div>
@@ -1261,7 +1265,7 @@ function clipLabel(item,start){
 }
 function setBusy(state,msg=''){
  busyMedia=state;
- for(const id of ['lessonStart','openFiles','addMany','removeMedia','clearMedia','applyAll','moveBefore','moveAfter','clipStart','playEdit','playPreview','single','all','photos','movie','fitMode']){
+ for(const id of ['lessonStart','openFiles','addMany','removeMedia','clearMedia','applyAll','moveBefore','moveAfter','clipStart','playEdit','playPreview','single','all','photos','movie','htmlSave','fitMode']){
   $(id).disabled=state;
  }
  $('loadingMedia').hidden=!state;$('loadingMedia').textContent=msg;
@@ -2054,8 +2058,97 @@ $('openQR').onclick=()=>{
  const save=document.createElement('a');save.href=qrSource;save.download='ssam-QR.png';save.className='btn';
  save.innerHTML=icon('download')+'QR코드만 저장';$('result').append(save);
 };
-$('photos').onclick=async()=>{
- const job=openBox('사진 5장 저장');
+// 저장한 HTML은 앱이나 외부 주소에 연결하지 않고 완성된 결과만 보여 준다.
+function readAsUrl(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error);
+  reader.readAsDataURL(file);
+ });
+}
+function archiveControls(){
+ const post=document.getElementById('post'),notice=document.getElementById('notice');
+ const copy=document.getElementById('copy');
+ copy.hidden=false;
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(post.value);
+   notice.textContent='게시글을 복사했어요. 인스타그램 캡션에 붙여 넣으세요.';
+  }catch{
+   post.focus();post.select();post.setSelectionRange(0,post.value.length);
+   notice.textContent=document.execCommand('copy')?'게시글을 복사했어요.':'선택한 글을 길게 눌러 복사하세요.';
+  }
+ };
+ for(const link of document.querySelectorAll('a[download]')){
+  link.href=link.closest('figure').querySelector('img,video').src;
+  link.hidden=false;
+ }
+}
+async function buildArchive(job,model,photos,movie,caption){
+ const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const title=escape(model.slides[0][0].trim()||model.title);
+ const parts=[`<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>${title} | 숏폼 좀 잡아봤쌤</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:22px 14px 50px;max-width:860px;background:#fff2df;color:#432e21;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,section{background:#fffcf6;border:1px solid #e8cfae;padding:18px;margin:0 0 14px;border-radius:20px;box-shadow:0 3px 6px #6337000d}
+b,small{color:#326350}h1{font-size:1.45rem;margin:6px 0;line-height:1.36}h2{font-size:1.12rem;margin:0 0 10px}p{margin:.55em 0 0;font-size:.94rem}textarea{width:100%;display:block;resize:vertical;font:inherit;padding:12px;color:inherit;border:1px solid #c9b198;background:white;border-radius:10px}
+button,a{cursor:pointer;display:block;text-align:center;text-decoration:none;font:inherit;font-weight:700;background:#35644f;color:white;width:100%;padding:10px 4px;margin-top:8px;border:0;border-radius:12px}
+[hidden]{display:none}figure{margin:0;min-width:0}img,video{display:block;border-radius:12px;width:100%;height:auto}video{max-height:55vh;background:#282321}.gallery{display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}.gallery a{font-size:15px}
+@media(max-width:640px){.gallery{grid-template-columns:repeat(2,1fr)}section,header{padding:14px}}
+</style></head><body>
+<header><b>숏폼 좀 잡아봤쌤</b><h1>${title}</h1><small>${model.format.label} · ${pixels(model.format)}</small>
+<p>인스타그램에는 아래 사진이나 영상을 저장해 올리세요. 게시글을 복사해 캡션에 붙여 넣으면 됩니다.</p>
+<p>저장 버튼이 보이지 않으면 이 파일을 웹 브라우저에서 열어 주세요.</p></header>
+<section><h2>게시글과 해시태그</h2><textarea id="post" aria-label="게시글과 해시태그" rows="5" readonly>
+${escape(caption)}</textarea><button id="copy" hidden>게시글 복사</button><p id="notice" role="status"></p></section>`];
+ async function addFile(file,index){
+  job.check();
+  const src=await readAsUrl(file);
+  job.check();
+  const media=index?`<img src="${src}" alt="${index}번째 슬라이드">`:`<video src="${src}" playsinline controls preload="metadata"></video>`;
+  const label=index?index+'장 저장':'영상 저장 ('+(file.type==='video/mp4'?'MP4':'WebM')+')';
+  parts.push(new Blob([`<figure>${media}<a hidden download="${escape(file.name)}">${label}</a></figure>`]));
+ }
+ if(movie){
+  parts.push('<section><h2>15초 영상 · 무음</h2>');
+  await addFile(movie,0);
+  parts.push('</section>');
+ }
+ parts.push('<section><h2>사진 5장</h2><div class="gallery">');
+ for(const [i,file] of photos.entries())await addFile(file,i+1);
+ parts.push(`</div><p>사진을 순서대로 저장하세요. 휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요.</p></section>
+ <script>(${archiveControls.toString()})();<\/script></body></html>`);
+ return new Blob(parts,{type:'text/html;charset=utf-8'});
+}
+function addHtmlSave(job,model,photos,movie=null){
+ const label=movie?'영상·사진·게시글 HTML로 저장':'사진 5장과 게시글 HTML로 저장';
+ const caption=postText();
+ const btn=makeButton('result',icon('download')+label,async()=>{
+  btn.disabled=true;
+  tip.textContent='게시글과 완성 파일을 하나로 묶고 있어요.';
+  try{
+   const list=photos||await preparePhotos(model,[0,1,2,3,4],job,()=>{});
+   const html=await buildArchive(job,model,list,movie,caption);
+   job.check();
+   saveFile(html,fileBase(model)+(movie?'_영상포함':'_사진5장')+'.html');
+   tip.textContent='HTML 다운로드를 시작했어요. 저장한 파일을 브라우저에서 열면 사진'+(movie?'과 영상':'')+'을 다시 저장하고 게시글을 복사할 수 있어요.';
+   btn.textContent='HTML 다시 다운로드';
+  }catch{
+   if(!job.signal.aborted)tip.textContent='HTML을 만들지 못했어요. 사진이나 영상을 따로 저장해 주세요.';
+  }finally{btn.disabled=false}
+ },'btn htmlSave');
+ const tip=message('HTML은 보관용이에요. 인스타그램에는 사진이나 영상을 올려 주세요.');
+ tip.className='postTip';
+ return btn;
+}
+$('photos').onclick=()=>showPhotos(false);
+$('htmlSave').onclick=()=>showPhotos(true);
+async function showPhotos(asHtml){
+ const job=openBox(asHtml?'HTML로 저장':'사진 5장 저장');
  const model=snapshot();
  message(model.format.use+' · '+pixels(model.format));
  const status=message('고화질 사진 5장을 준비하고 있어요.');
@@ -2085,6 +2178,11 @@ $('photos').onclick=async()=>{
    }
    btn.disabled=false;
   },'btn primary');
+  const htmlButton=addHtmlSave(job,model,files);
+  if(asHtml){
+   $('result').prepend(htmlButton,htmlButton.nextElementSibling);
+   htmlButton.click();
+  }
   message('아이폰은 공유 메뉴에서 이미지 저장을 선택하세요. 갤럭시에서 저장 메뉴가 보이지 않으면 사진을 눌러 다운로드한 뒤 내 파일에서 확인하세요.');
  }catch(e){
   if(!job.signal.aborted){meter.remove();status.textContent='사진을 준비하지 못했어요. 창을 닫고 현재 장 저장으로 다시 시도해 주세요.'}
@@ -2271,6 +2369,7 @@ $('movie').onclick=async()=>{
   postActions();
   const share=shareButton([file],'영상 공유·저장',status);
   makeButton('result',icon('download')+'영상 다운로드 ('+ext.toUpperCase()+')',()=>saveFile(file,file.name),share?'btn':'btn primary');
+  addHtmlSave(job,model,null,file);
   if(share)message('아이폰은 공유 메뉴에서 비디오 저장을 선택하세요.');
   $('exportBox').scrollTop=0;
  }catch(e){
