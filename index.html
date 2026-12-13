@@ -437,6 +437,41 @@ button:active{transform:translateY(1px)}
  #feedHelp{line-height:1.45}
 }
 @media(max-width:369px){#lastChecked{width:85px;text-align:right}}
+/* 미리보기와 출력의 가로세로 비율을 일치시킨다. */
+#formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+#formats button{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;min-height:64px;color:#573822;font-size:15px;font-weight:730;line-height:1.25;background:var(--cream);box-shadow:var(--key);border:1px solid #fff2df;border-radius:14px;padding:7px 2px}
+#formats button:hover{border-color:#54816e}
+#formats button[aria-pressed=true]{color:#fffdf5;background:var(--sage);box-shadow:var(--clayShadow);border-color:#68927d}
+#formats small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;letter-spacing:0}
+#formats small::before{content:"";width:var(--symbol);height:15px;box-sizing:border-box;border:1.6px solid currentColor;border-radius:3px}
+#sizeText{margin:10px 0 0;color:#624830;font-size:14px;font-weight:600;text-align:center}
+#preview .stage{margin-top:9px}
+#canvas{aspect-ratio:auto}
+#preview[data-format="reel"] .screen{width:min(calc((100dvh - 431px)*.5625),322px,calc(100% - 116px))}
+#preview[data-format="card"] .screen{width:min(calc((100dvh - 431px)*.8),402px,calc(100% - 116px))}
+#preview[data-format="blog"] .screen{width:min(520px,calc(100% - 112px))}
+#result video{height:auto;max-height:48dvh;width:auto;aspect-ratio:auto;object-fit:contain}
+@media(min-width:1220px){
+ #preview[data-format="reel"] .screen{width:min(calc((100dvh - 380px)*.5625),346px,calc(100% - 114px))}
+ #preview[data-format="card"] .screen{width:min(calc((100dvh - 380px)*.8),412px,calc(100% - 114px))}
+}
+@media(max-width:960px){
+ #preview[data-format="reel"] .screen{width:min(330px,calc(100% - 110px),max(225px,calc((100dvh - 445px)*.5625)))}
+ #preview[data-format="card"] .screen{width:min(435px,calc(100% - 110px))}
+}
+@media(max-width:690px){
+ #formats{gap:7px;margin-top:12px}
+ #formats button{min-height:57px;font-size:14px;gap:4px}
+ #sizeText{font-size:13px}
+ #preview[data-format="reel"] .screen{width:min(300px,calc(100% - 94px),max(211px,calc((100dvh - 497px)*.5625)));min-width:min(198px,calc(100% - 95px))}
+ #preview[data-format="card"] .screen{width:min(344px,calc(100% - 95px))}
+ #preview[data-format="blog"] .screen{width:100%;max-width:475px}
+ #preview[data-format="blog"] .stage{padding:10px 9px 61px}
+ #preview[data-format="blog"] .arrow{bottom:10px}
+ #preview[data-format="blog"] #prev{left:calc(50% - 51px)}
+ #preview[data-format="blog"] #next{right:calc(50% - 51px)}
+}
+@media(max-width:390px){#formats button{font-size:13px}}
 </style>
 </head>
 <body data-view="edit">
@@ -525,6 +560,8 @@ button:active{transform:translateY(1px)}
    <div class="steps"><span class="pill">STEP 3</span><h2>미리보기 · 저장</h2></div>
    <button id="showCaption" class="btn" aria-controls="copyArea">캡션 보기<span data-icon="down"></span></button>
   </div>
+  <div id="formats" role="group" aria-label="게시할 곳과 이미지 크기 선택"></div>
+  <p id="sizeText" aria-live="polite"></p>
   <div class="stage">
    <button id="prev" class="arrow" aria-label="이전 슬라이드"><span data-icon="left"></span></button>
    <div class="screen"><canvas id="canvas" width="1080" height="1920" role="img"></canvas></div>
@@ -539,7 +576,6 @@ button:active{transform:translateY(1px)}
    <button class="center" id="single" aria-label="현재 슬라이드 저장 (PNG)"><span data-icon="download"></span>현재 장 저장 (PNG)</button>
    <button class="center" id="all" aria-label="5장 전체 일괄 저장 (ZIP)"><span data-icon="zip"></span><span id="zipLabel">5장 전체 저장 (ZIP)</span></button>
   </div>
-  <p class="dim">9:16 · 1080 × 1920 px · 고화질 PNG</p>
   <div class="caption">
    <div class="between"><h3>추천 캡션 &amp; 해시태그</h3><button class="btn" id="copy"><span data-icon="copy"></span>원클릭 복사</button></div>
    <div id="copyArea" class="select-text"><p id="caption"></p><p id="hash"></p></div>
@@ -1219,6 +1255,7 @@ function layout(c,text,width,maxHeight,normal,weight,spacing,preferredLines){
    best=b;lo=mid+1;
   }else hi=mid-1;
  }
+ if(best.height>maxHeight)best=at(maxHeight/(best.lines.length*spacing));
  return best;
 }
 function paintBlock(c,block,x,y,color,lastColor){
@@ -1228,64 +1265,139 @@ function paintBlock(c,block,x,y,color,lastColor){
   c.fillText(s,x,y+(i+.5)*block.leading,block.width);
  });
 }
+// 크기 정보는 작업을 시작할 때 문구와 함께 고정한다.
+const formats=[
+ {id:'card',label:'카드뉴스',use:'인스타그램 피드',ratio:'4:5',width:1080,height:1350},
+ {id:'reel',label:'릴스·숏폼',use:'릴스·쇼츠',ratio:'9:16',width:1080,height:1920},
+ {id:'blog',label:'블로그',use:'블로그 본문',ratio:'4:3',width:1200,height:900}
+];
+const formatKey='suncoach.slides.format.v1';
+let format=formats[1];
+try{
+ const saved=localStorage.getItem(formatKey);
+ format=formats.find(f=>f.id===saved)||format;
+}catch{}
+const pixels=f=>f.width+' × '+f.height+' px';
+function applyFormat(f){
+ format=f;
+ $('preview').dataset.format=f.id;
+ $('sizeText').textContent=f.use+' · '+pixels(f)+' · 사진·영상';
+ setPressed('formats',formats.indexOf(f));
+ if(canvas.width!==f.width||canvas.height!==f.height){
+  canvas.width=f.width;canvas.height=f.height;
+ }
+}
 function render(c,model,n){
  const p=palettes[model.theme], [title,body]=model.slides[n], [brand,footer]=model.brand;
+ const {id,width:w,height:h}=model.format;
+ const blog=id==='blog',card=id==='card',reel=id==='reel';
+ const pad=reel?90:76,headingY=reel?136:card?101:90;
+ const lineY=h-(reel?200:card?152:137);
+ const footY=h-(reel?110:card?86:78);
+ const headerSize=reel?43:card?39:36;
+ const inset=reel?31:24;
  c.save();
- c.fillStyle=p.bg;c.fillRect(0,0,1080,1920);
+ c.fillStyle=p.bg;c.fillRect(0,0,w,h);
  if(p.clay){
-  const wash=c.createLinearGradient(100,0,700,1870);
+  const wash=c.createLinearGradient(100,0,700,h-50);
   wash.addColorStop(0,'#fff6e9');wash.addColorStop(.73,'#ffe4c9');wash.addColorStop(1,'#ffeedc');
-  c.fillStyle=wash;c.fillRect(0,0,1080,1920);
+  c.fillStyle=wash;c.fillRect(0,0,w,h);
   c.save();
-  c.strokeStyle='#fffaf0';c.lineWidth=6;
-  if(c.roundRect){c.beginPath();c.roundRect(31,31,1018,1858,64);c.stroke()}
+  c.strokeStyle='#fffaf0';c.lineWidth=reel?6:5;
+  if(c.roundRect){c.beginPath();c.roundRect(inset,inset,w-2*inset,h-2*inset,reel?64:46);c.stroke()}
   c.restore();
  }
  c.textBaseline='middle';c.textAlign='left';
- const tag=layout(c,brand,670,148,43,700,1.22,1);
+ const tagX=pad+(reel?73:64);
+ const tag=layout(c,brand,w-pad-tagX-(reel?157:155),reel?148:card?110:92,headerSize,700,1.22,1);
  if(brand.trim()){
-  c.save();c.translate(86,107);c.scale(2.4,2.4);
+  const zoom=reel?2.4:2;
+  c.save();c.translate(pad-4,headingY-12*zoom);c.scale(zoom,zoom);
   c.lineJoin='round';c.lineCap='round';c.strokeStyle=p.accent;c.lineWidth=2.2;c.stroke(new Path2D(icons.book));c.restore();
-  paintBlock(c,tag,163,136-tag.height/2,p.ink);
+  paintBlock(c,tag,tagX,headingY-tag.height/2,p.ink);
  }
- c.textAlign='right';setFont(c,43,700);c.fillStyle=p.sub;
- c.fillText(two(n+1)+' / 05',988,136);
+ c.textAlign='right';setFont(c,headerSize,700);c.fillStyle=p.sub;
+ c.fillText(two(n+1)+' / 05',w-pad-2,headingY);
  c.textAlign='left';
  const headLines=title.split('\n').length,bodyLines=body.split('\n').length;
- const titleRoom=Math.min(900,Math.max(410,1220*headLines/(headLines+bodyLines*.64)));
- let head=layout(c,title,906,Math.min(titleRoom,505),n===0?123:114,820,1.24,Math.max(2,headLines));
- let desc=layout(c,body,900,400,62,520,1.49,Math.max(2,bodyLines));
- if(head.size<80||desc.size<43){
-  head=layout(c,title,906,titleRoom,114,820,1.24,Math.max(headLines,3));
-  desc=layout(c,body,900,1220-head.height,62,520,1.49,Math.max(bodyLines,4));
+ let head,desc,start,artX=w/2,artY,illustration=0;
+ const gap=title.trim()&&body.trim()?(reel?44:card?30:25):0;
+ const textWidth=w-pad*2;
+ if(reel){
+  // 기존 9:16용 여백과 글자 크기 유지
+  const titleRoom=Math.min(900,Math.max(410,1220*headLines/(headLines+bodyLines*.64)));
+  head=layout(c,title,906,Math.min(titleRoom,505),n===0?123:114,820,1.24,Math.max(2,headLines));
+  desc=layout(c,body,900,400,62,520,1.49,Math.max(2,bodyLines));
+  if(head.size<80||desc.size<43){
+   head=layout(c,title,906,titleRoom,114,820,1.24,Math.max(headLines,3));
+   desc=layout(c,body,900,1220-head.height,62,520,1.49,Math.max(bodyLines,4));
+  }
+  const full=head.height+gap+desc.height;
+  const scale=Math.min(1,Math.max(0,(1250-full)/660));
+  illustration=scale>.34?scale:0;
+  const space=1440-full-illustration*660;
+  start=260+space*.39;
+  artY=start+full+space*.29;
+ }else{
+  // 카드뉴스는 아래에, 블로그는 본문 옆에 그림을 둔다. 긴 글에는 그림 자리도 내어 준다.
+  const top=blog?194:216,bottom=lineY-24;
+  const available=bottom-top-gap;
+  const arrange=width=>{
+   const titleLimit=available*Math.min(.68,Math.max(.36,headLines/(headLines+bodyLines*.62)));
+   head=layout(c,title,width,body.trim()?titleLimit:available,blog?80:104,820,1.2,Math.max(2,headLines));
+   desc=layout(c,body,width,available-head.height,blog?43:52,530,1.41,Math.max(2,bodyLines));
+  };
+  if(blog){
+   arrange(645);
+   if(head.size<55||desc.size<32)arrange(textWidth);
+   else{
+    illustration=p.clay ? .56 : .435;
+    artX=935;artY=(top+bottom)/2-330*illustration-18;
+   }
+   start=top+(available-head.height-desc.height)/2;
+  }else{
+   arrange(textWidth);
+   const free=available-head.height-desc.height;
+   illustration=Math.min(.79,Math.max(0,(free-52)/660));
+   if(illustration<.33)illustration=0;
+   const space=free-660*illustration;
+   start=top+space*.37;
+   artY=start+head.height+gap+desc.height+space*.32;
+  }
  }
- const gap=head.height&&desc.height?44:0;
- const full=head.height+gap+desc.height;
- const scale=Math.min(1,Math.max(0,(1250-full)/660));
- const illustration=scale>.34?scale:0;
- const space=1440-full-illustration*660;
- const start=260+space*.39;
  c.fillStyle=p.accent;c.beginPath();
- if(c.roundRect)c.roundRect(90,start-64,108,15,8);else c.rect(90,start-64,108,15);
+ const barY=start-(reel?64:card?44:37);
+ if(c.roundRect)c.roundRect(pad,barY,reel?108:88,reel?15:12,8);else c.rect(pad,barY,90,12);
  c.fill();
- paintBlock(c,head,85,start,p.ink,p.accent);
- paintBlock(c,desc,90,start+head.height+gap,p.sub);
+ paintBlock(c,head,pad-5,start,p.ink,p.accent);
+ paintBlock(c,desc,pad,start+head.height+gap,p.sub);
  if(illustration){
-  c.save();c.translate(540*(1-illustration),start+full+space*.29);
+  c.save();c.translate(artX-540*illustration,artY);
   c.scale(illustration,illustration);illustrate(c,p,n);c.restore();
  }
- c.fillStyle=p.ink;c.globalAlpha=.2;c.fillRect(90,1720,900,3);c.globalAlpha=1;
- const foot=layout(c,footer,900,135,48,680,1.28,1);
+ c.fillStyle=p.ink;c.globalAlpha=.2;c.fillRect(pad,lineY,textWidth,3);c.globalAlpha=1;
+ const foot=layout(c,footer,textWidth,reel?135:card?98:88,reel?48:card?43:39,680,1.28,1);
  c.textAlign='center';
- paintBlock(c,foot,540,1810-foot.height/2,p.ink);
+ paintBlock(c,foot,w/2,footY-foot.height/2,p.ink);
  c.restore();
  return Math.min(head.size,desc.size,tag.size,foot.size);
 }
 const canvas=$('canvas'),ctx=canvas.getContext('2d');
-const snapshot=()=>({theme,brand:brandValues(),slides:drafts.get(topic.id).map(pair=>pair.slice()),title:topic.title});
+const snapshot=()=>({theme,format,brand:brandValues(),slides:drafts.get(topic.id).map(pair=>pair.slice()),title:topic.title});
+formats.forEach(f=>{
+ const b=makeButton('formats','<span>'+f.label+'</span><small>'+f.ratio+'</small>',()=>{
+  applyFormat(f);
+  try{localStorage.setItem(formatKey,f.id)}catch{}
+  preview();
+ });
+ b.style.setProperty('--symbol',Math.round(15*f.width/f.height)+'px');
+ b.title=f.use+' · '+pixels(f);
+ b.setAttribute('aria-label',f.label+' '+f.ratio+' · '+pixels(f));
+});
+applyFormat(format);
 function preview(){
  const smallest=render(ctx,snapshot(),page);
- canvas.setAttribute('aria-label',(page+1)+'장 '+slide().join(' '));
+ canvas.setAttribute('aria-label',format.label+' '+(page+1)+'장 '+slide().join(' '));
  $('titleCount').textContent='('+slide()[0].length+'/100)';
  $('bodyCount').textContent='('+slide()[1].length+'/300)';
  $('tip').textContent=smallest<34?'문구가 길어 글자가 작아졌어요. 글자 수나 빈 줄을 줄이면 더 잘 보여요.':'엔터 키로 줄을 바꿀 수 있어요. 긴 문구는 글자 크기가 자동으로 줄어듭니다.';
@@ -1358,10 +1470,10 @@ function shareButton(files,label,help){
  },'btn primary');
  return true;
 }
-const fileBase=model=>model.title.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_');
-function outputCanvas(){
+const fileBase=model=>model.title.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_').slice(0,52)+'_'+model.format.width+'x'+model.format.height;
+function outputCanvas(size=format){
  const output=document.createElement('canvas');
- output.width=1080;output.height=1920;return output;
+ output.width=size.width;output.height=size.height;return output;
 }
 async function preparePhotos(model,indices,job,update){
  if(palettes[model.theme].clay)await artReady;
@@ -1369,11 +1481,11 @@ async function preparePhotos(model,indices,job,update){
  let output,out;
  if(window.OffscreenCanvas?.prototype.convertToBlob){
   try{
-   output=new OffscreenCanvas(1080,1920);
+   output=new OffscreenCanvas(model.format.width,model.format.height);
    out=output.getContext('2d',{willReadFrequently:true});
   }catch{}
  }
- if(!out){output=outputCanvas();out=output.getContext('2d',{willReadFrequently:true})}
+ if(!out){output=outputCanvas(model.format);out=output.getContext('2d',{willReadFrequently:true})}
  const files=[];
  try{
   if(document.fonts)await Promise.race([document.fonts.ready,delay(1500)]);
@@ -1456,10 +1568,12 @@ $('openQR').onclick=()=>{
 };
 $('photos').onclick=async()=>{
  const job=openBox('사진 5장 저장');
+ const model=snapshot();
+ message(model.format.use+' · '+pixels(model.format));
  const status=message('고화질 사진 5장을 준비하고 있어요.');
  const meter=progressBar(5);
  try{
-  const files=await preparePhotos(snapshot(),[0,1,2,3,4],job,n=>{
+  const files=await preparePhotos(model,[0,1,2,3,4],job,n=>{
    meter.value=n;status.textContent='사진 '+n+' / 5장 준비했어요.';
   });
   job.check();meter.remove();
@@ -1533,8 +1647,8 @@ function mp4File(samples,config,width,height,fps){
 }
 async function encodeMovie(model,job,report){
  const fps=24,hold=fps*3;
- const surface=outputCanvas(),context=surface.getContext('2d',{alpha:false});
- const config={width:1080,height:1920,codec:'avc1.420028',bitrate:5000000,framerate:fps,latencyMode:'realtime',avc:{format:'avc'}};
+ const surface=outputCanvas(model.format),context=surface.getContext('2d',{alpha:false});
+ const config={width:surface.width,height:surface.height,codec:'avc1.420028',bitrate:5000000,framerate:fps,latencyMode:'realtime',avc:{format:'avc'}};
  const samples=[];
  let decoder,error;
  const encoder=new VideoEncoder({
@@ -1567,7 +1681,7 @@ async function encodeMovie(model,job,report){
   }
   job.check();
   if(!decoder||samples.length!==5*hold||samples.some((s,i)=>i&&s.timestamp<=samples[i-1].timestamp))throw new Error('순서 확인 실패');
-  return mp4File(samples,decoder,1080,1920,fps);
+  return mp4File(samples,decoder,surface.width,surface.height,fps);
  }finally{if(encoder.state!=='closed')encoder.close();surface.width=surface.height=1}
 }
 // WebCodecs를 쓸 수 없는 기기에서는 캔버스를 실시간 녹화한다.
@@ -1575,7 +1689,7 @@ async function recordMovie(model,job,report){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('unsupported');
  const mimeType=['video/mp4;codecs=avc1.420028','video/mp4','video/webm;codecs=vp8','video/webm'].find(s=>MediaRecorder.isTypeSupported(s));
  if(!mimeType)throw new Error('unsupported');
- const surface=outputCanvas(),context=surface.getContext('2d',{alpha:false});
+ const surface=outputCanvas(model.format),context=surface.getContext('2d',{alpha:false});
  render(context,model,0);
  const stream=surface.captureStream(24);
  let rec;
@@ -1635,7 +1749,7 @@ $('movie').onclick=async()=>{
   const video=document.createElement('video');
   video.controls=true;video.playsInline=true;video.preload='auto';video.src=job.link(file);
   meter.remove();$('boxTitle').textContent='15초 영상 미리보기';
-  status.textContent='5장 × 3초 · 1080 × 1920 · 무음 '+ext.toUpperCase();
+  status.textContent='5장 × 3초 · '+pixels(model.format)+' · 무음 '+ext.toUpperCase();
   if(ext==='webm')status.textContent+='\n이 기기에서는 WebM으로 저장돼요. MP4가 필요하면 최신 Chrome이나 Safari로 열어 보세요.';
   $('result').prepend(video);
   video.onerror=()=>{status.textContent='이 브라우저에서 미리보기를 열지 못했어요. 파일을 내려받아 확인하세요.'};
