@@ -1,0 +1,51 @@
+name: 교육부 이슈 뱅크
+on:
+  schedule:
+    # 한국 기준 02:17, 08:17, 14:17, 20:17
+    - cron: "17 5,11,17,23 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/education_news.py
+      - .github/workflows/education-news.yml
+
+permissions:
+  contents: write
+concurrency:
+  group: ministry-news
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: 교육부 공개 보도자료 읽기
+        run: python3 scripts/education_news.py "$RUNNER_TEMP/education.json"
+      - name: 앱에서 읽는 소식 목록 갱신
+        shell: bash
+        run: |
+          set -eu
+          if git ls-remote --exit-code --heads origin education-news >/dev/null; then
+            git fetch --depth=1 origin refs/heads/education-news
+            git switch -c education-news FETCH_HEAD
+            python3 - "$RUNNER_TEMP/education.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          old = json.loads(Path('education.json').read_text())
+          new = json.loads(Path(sys.argv[1]).read_text())
+          if new['items'][0]['date'] < old['items'][0]['date']:
+              raise SystemExit('이전 자료가 더 최신입니다.')
+          PY
+          else
+            git switch --orphan education-news
+          fi
+          cp "$RUNNER_TEMP/education.json" education.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- education.json
+          git commit -m "교육부 보도자료 목록 갱신"
+          git push origin HEAD:refs/heads/education-news
