@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>숏폼 좀 잡아봤쌤 | 썬코치의 15초 슬라이드 메이커</title>
-<meta name="description" content="얼굴 촬영 없이 교육 주제 하나로 홍보 사진 5장과 15초 영상을 만들어요.">
+<meta name="description" content="얼굴 촬영 없이 교육 주제 하나로 홍보 카드뉴스와 숏폼 영상을 만들어요.">
 <meta name="apple-mobile-web-app-title" content="숏폼 좀 잡아봤쌤">
 <meta name="theme-color" content="#fff0dc">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&amp;display=swap" media="print" onload="this.media='all'">
@@ -509,6 +509,22 @@ button:active{transform:translateY(1px)}
 .postHead .link{min-height:38px}
 #result .postCopy{background:#e7f1e0;color:#325849}
 #result .postTip{font-size:14px;color:#4f4231}
+#ctaPanel{margin-top:18px;padding:16px;border-radius:18px;border:1px solid #c8d3b6;background:#eef1de;color:#344e40}
+#ctaPanel h3,#ctaPanel .field{margin:0}
+#ctaPanel p,#lengthHint{font-size:14px;line-height:1.52;margin:7px 0 0;word-break:keep-all}
+#ctaChoices,#lengthChoices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#ctaChoices button,#lengthChoices button{flex:1;padding:8px 5px;font-size:15px}
+#ctaPanel input{margin:10px 0 6px}
+#ctaPanel .link{color:#254838;font-size:15px;margin-top:5px}
+#ctaPanel .ctaJumps{display:flex;gap:5px 18px;flex-wrap:wrap;justify-content:space-between}
+#lengthHint{color:#664932}
+#lengthChoices{margin:8px 0 0}
+#lengthChoices button{min-width:105px}
+#mediaStrip.long,.photos.long{grid-template-columns:repeat(4,minmax(0,1fr))}
+#editNav.long{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#pager{gap:clamp(3px,1.5vw,8px);flex-wrap:wrap}
+#pager button{padding:0;flex-shrink:0}
+@media(max-width:370px){#pager button{width:32px}#ctaChoices button{font-size:14px}}
 #htmlSave,#result .htmlSave{width:100%;margin-top:10px;min-height:46px;color:#355842;background:#f0f4df;border:1px solid #bccbad;font-size:15px}
 .htmlHint{font-size:14px;line-height:1.55;color:#604933;margin:8px 2px 0;word-break:keep-all}
 #quickView{display:none}
@@ -564,11 +580,11 @@ button:active{transform:translateY(1px)}
    <span class="clay teacher" aria-hidden="true"></span>
    <div>
     <strong>원장님, 오늘도 <em>폼 나게!</em></strong>
-    <p>촬영 없이 주제 하나로<br class="smallBreak"> 사진 5장과 15초 영상 뚝딱!</p>
+    <p>촬영 없이 주제 하나로<br class="smallBreak"> 카드뉴스와 15초 영상 뚝딱!</p>
    </div>
    <span class="clay plant" aria-hidden="true"></span>
   </div>
-  <button id="lessonStart"><span data-icon="photo"></span><span><strong>내 수업 사진·영상으로 시작</strong><small>갤러리에서 최대 5개 선택 · 오늘의 수업 기록</small></span><span data-icon="right"></span></button>
+  <button id="lessonStart"><span data-icon="photo"></span><span><strong>내 수업 사진·영상으로 시작</strong><small id="lessonCount">갤러리에서 최대 5개 선택 · 오늘의 수업 기록</small></span><span data-icon="right"></span></button>
   <section class="panel" id="bank">
    <div class="between">
     <div class="steps"><span class="pill">STEP 1</span><h2>교육 이슈 뱅크</h2></div>
@@ -603,6 +619,16 @@ button:active{transform:translateY(1px)}
     <label class="field">교실명 / 상단 태그<input id="brand" maxlength="65" placeholder="교실명을 입력하세요"></label>
     <label class="field">연락처 / 하단 푸터<input id="footer" maxlength="80" placeholder="상담 방법을 입력하세요"></label>
    </div>
+   <section id="ctaPanel" aria-labelledby="ctaHeading">
+    <h3 id="ctaHeading">모든 장 하단에 상담 안내 넣기</h3>
+    <div class="choose" id="ctaChoices" role="group" aria-label="상담 문구 예시"></div>
+    <label class="field">행동 유도 문구 (CTA)<input id="cta" maxlength="52" placeholder="직접 입력하거나 위에서 예시를 선택하세요"></label>
+    <p id="ctaHelp"></p>
+    <div class="ctaJumps">
+     <button class="link" id="editPractice">7장 카드뉴스로 수업 예시 작성 →</button>
+     <button class="link" id="editLast">마지막 장 편집 →</button>
+    </div>
+   </section>
    <h3>컬러 테마</h3>
    <div class="themes" id="themes" role="group" aria-label="컬러 테마"></div>
    <hr>
@@ -657,6 +683,12 @@ button:active{transform:translateY(1px)}
    <button id="showCaption" class="btn" aria-controls="copyArea">캡션 보기<span data-icon="down"></span></button>
   </div>
   <div id="formats" role="group" aria-label="게시할 곳과 이미지 크기 선택"></div>
+  <div id="cardOptions" hidden>
+   <div id="lengthChoices" class="choose" role="group" aria-label="카드뉴스 장수">
+    <button>5장 · 핵심 요약</button><button>7장 · 수업 예시</button>
+   </div>
+   <p id="lengthHint"></p>
+  </div>
   <p id="sizeText" aria-live="polite"></p>
   <div class="stage">
    <button id="prev" class="arrow" aria-label="이전 슬라이드"><span data-icon="left"></span></button>
@@ -677,7 +709,7 @@ button:active{transform:translateY(1px)}
    <button class="center" id="all" aria-label="5장 전체 일괄 저장 (ZIP)"><span data-icon="zip"></span><span id="zipLabel">5장 전체 저장 (ZIP)</span></button>
   </div>
   <button class="btn" id="htmlSave"><span data-icon="download"></span>사진 5장과 게시글 HTML로 저장</button>
-  <p class="htmlHint">인스타그램에는 사진이나 영상을 올려 주세요. 영상도 HTML에 담으려면 먼저 ‘15초 영상 만들기’를 누르세요.</p>
+  <p class="htmlHint">인스타그램에는 사진이나 영상을 올려 주세요. 영상도 HTML에 담으려면 먼저 ‘영상 만들기’를 누르세요.</p>
   <div class="caption">
    <div class="between"><h3>추천 캡션 &amp; 해시태그</h3><button class="btn" id="copy"><span data-icon="copy"></span>원클릭 복사</button></div>
    <div id="captionHint"></div>
@@ -1036,7 +1068,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 let topic=feed.topics[0], page=0, theme=0, filter=0, expanded=false, toastTimer;
 const drafts=new Map(bank.map(t=>[t.id,t.slides.map(s=>s.slice())]));
-const slide=()=>drafts.get(topic.id)[page];
+const slide=()=>visibleSlides()[page];
 function toast(message, duration=2800){
  clearTimeout(toastTimer);
  $('toast').textContent=message;
@@ -1079,7 +1111,7 @@ function showBank(){
     window.scrollTo(0,$('editor').getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight-10);
     editOffset=scrollY;
    }
-   toast('선택한 주제의 슬라이드 5장을 불러왔어요.',1800);
+   toast('선택한 주제의 슬라이드 '+pageCount()+'장을 불러왔어요.',1800);
   },'topic');
   if(t.article)btn.classList.add('news');
   btn.querySelector('.badge').textContent=t.badge;
@@ -1108,7 +1140,7 @@ function saveBrand(){
   localStorage.setItem(storageKey,JSON.stringify(brandValues()));
   $('saved').innerHTML=icon('cloud')+'교실 정보 저장됨';
  }catch{storageWarning()}
- preview();
+ syncCtaHint();preview();
 }
 $('brand').oninput=$('footer').oninput=saveBrand;
 ['classPreset','coachPreset'].forEach((id,i)=>$(id).onclick=()=>{
@@ -1118,11 +1150,133 @@ palettes.forEach((p,i)=>makeButton('themes','<span class="swatch">'+[p.bg,p.ink,
  theme=i;setPressed('themes',i);preview();
 },'theme'));
 setPressed('themes',theme);
-['표지','본문','본문','본문','마무리'].forEach((name,i)=>{
+// 다섯 장의 원고를 공유하고, 긴 카드뉴스에서만 마무리 앞에 수업 예시 두 장을 펼친다.
+let cardCount=7;
+try{if(localStorage.getItem('suncoach.card.count')==='5')cardCount=5}catch{}
+const pageCount=()=>format.id==='card'?cardCount:5;
+const extras=new Map(),hiddenMedia=new Map();
+const coaching=()=>topic.category===categories[4];
+function practiceSlides(){
+ if(coaching())return [
+  ['첫 상담에서 물을 질문','“아이가 최근에 읽은 책을 이야기할 때\n어느 대목에서 말이 멈추나요?”'],
+  ['상담 뒤에 남길 기록','학부모의 고민 한 가지와\n첫 수업에서 살펴볼 행동 한 가지를\n짝지어 적어 보세요.']
+ ];
+ if(topic.article)return [
+  ['기사 읽기 수업 예시','“이 소식에서 사실로 확인한 내용과\n네 생각을 한 문장씩 구분해 볼까?”'],
+  ['원장님의 지도 포인트','기사에 나온 표현에는 밑줄을,\n내가 덧붙인 의견에는 동그라미를 쳐요.\n두 문장이 섞인 곳을 다시 읽어 봐요.']
+ ];
+ if(topic.id==='ai'||topic.id==='credit')return [
+  ['근거를 찾는 질문','“내 생각을 뒷받침하는 문장은\n어디에 있을까?”'],
+  ['원장님의 지도 포인트','근거를 찾았다면 “그래서 내 생각과\n어떻게 이어질까?”라고 물어보세요.\n연결되는 이유를 한 줄로 써 봐요.']
+ ];
+ if(topic.id==='care')return [
+  ['안내문 읽기 수업 예시','“학교 안내문에서 신청할 수 있는 사람과\n신청 기간을 찾아볼까?”'],
+  ['원장님의 지도 포인트','대상과 날짜에 서로 다른 색으로\n밑줄을 긋고, 우리 가족에게 필요한\n정보를 아이 말로 설명하게 해 보세요.']
+ ];
+ return [
+  ['생각을 여는 질문','“주인공이 용감했다고 생각했구나.\n어떤 행동을 보고 그렇게 느꼈어?”'],
+  ['원장님의 지도 포인트','“용감했어요”에서 한 걸음 더 나아가\n“무서워도 친구를 도왔기 때문에”처럼\n장면을 근거로 말하게 도와주세요.']
+ ];
+}
+function visibleSlides(){
+ const list=drafts.get(topic.id).slice();
+ if(pageCount()===7){
+  if(!extras.has(topic.id))extras.set(topic.id,practiceSlides());
+  list.splice(4,0,...extras.get(topic.id));
+ }
+ return list;
+}
+function syncLength(){
+ const count=pageCount(),long=count===7;
+ for(const [key,items] of mediaGroups){
+  if(items.length===count)continue;
+  if(long)items.splice(4,0,...(hiddenMedia.get(key)||[null,null]));
+  else hiddenMedia.set(key,items.splice(4,2));
+  if(long)hiddenMedia.delete(key);
+ }
+ $('cardOptions').hidden=format.id!=='card';
+ setPressed('lengthChoices',long?1:0);
+ $('lengthHint').textContent=long?'5·6장에 수업 질문과 지도 예시를 더했어요. 7장은 상담 안내예요.':'표지와 핵심 내용 3장, 마지막 상담 안내로 구성해요.';
+ $('lessonCount').textContent='갤러리에서 최대 '+count+'개 선택 · 오늘의 수업 기록';
+ $('photos').lastChild.textContent='사진 '+count+'장 저장';
+ $('movie').lastChild.textContent=count*3+'초 영상 만들기';
+ $('zipLabel').textContent=count+'장 전체 저장 (ZIP)';
+ $('all').setAttribute('aria-label',$('zipLabel').textContent);
+ $('htmlSave').lastChild.textContent='사진 '+count+'장과 게시글 HTML로 저장';
+ if($('pager').childElementCount===count)return;
+ $('editNav').replaceChildren();$('pager').replaceChildren();
+ $('editNav').classList.toggle('long',long);
+ $('mediaStrip').classList.toggle('long',long);
+ const labels=['표지','본문','본문','본문',...(long?['질문','지도']:[]),'상담'];
+ labels.forEach((name,i)=>{
  const label=(i+1)+' '+name;
  makeButton('editNav',label,()=>pickPage(i));
  makeButton('pager',String(i+1),()=>pickPage(i)).setAttribute('aria-label',label);
+ });
+}
+[5,7].forEach((count,i)=>$('lengthChoices').children[i].onclick=()=>{
+ if(busyMedia||cardCount===count)return;
+ cardCount=count;
+ try{localStorage.setItem('suncoach.card.count',String(count))}catch{}
+ syncLength();pickPage(page>=4?count-1:page);
 });
+const ctaKey=()=>coaching()?'coach':topic.id==='trial'?'trial':'class';
+const ctaExamples={
+ class:[['학년별 상담','아이 학년과 함께 “상담”이라고 메시지 주세요'],['체험 문의','아이 학년과 함께 “체험”이라고 메시지 주세요'],['전화 상담','수업 상담은 아래 연락처로 문의해 주세요']],
+ trial:[['체험 문의','아이 학년과 함께 “체험”이라고 메시지 주세요'],['일정 문의','체험 희망 요일을 메시지로 보내 주세요'],['전화 상담','체험 문의는 아래 연락처로 전화 주세요']],
+ coach:[['창업 상담','희망 지역과 함께 “창업”이라고 메시지 주세요'],['창업 진단','프로필 링크에서 창업 진단을 신청하세요'],['상담 예약','상담 가능한 시간을 메시지로 보내 주세요']]
+};
+const ctaStorage=()=> 'suncoach.cta.'+ctaKey();
+const ctaDrafts=new Map();
+function ctaText(){
+ return $('cta').value.trim()||ctaExamples[ctaKey()][0][1];
+}
+function saveCta(){
+ ctaDrafts.set(ctaKey(),$('cta').value);
+ try{localStorage.setItem(ctaStorage(),$('cta').value)}catch{storageWarning()}
+ syncCtaHint();preview();
+}
+function syncCtaHint(){
+ const index=ctaExamples[ctaKey()].findIndex(a=>a[1]===ctaText());
+ setPressed('ctaChoices',index);
+ const contact=outputBrand()[1].trim();
+ $('ctaHelp').textContent=(!contact&&/전화|연락처/.test(ctaText()))?'위 연락처 칸에 실제 전화번호를 넣어 주세요.':
+  '각 장의 하단과 자동 게시글에 들어가요. 위의 연락처는 별도 줄로 표시하며 예시 번호는 빼고 저장해요.';
+}
+function syncCta(){
+ const key=ctaKey();
+ if(!ctaDrafts.has(key)){
+  let saved='';
+  try{saved=localStorage.getItem(ctaStorage())||''}catch{}
+  ctaDrafts.set(key,saved.slice(0,52));
+ }
+ const options=ctaExamples[key];
+ $('cta').value=ctaDrafts.get(key)||options[0][1];
+ $('cta').placeholder=options[0][1];
+ if($('ctaChoices').dataset.key!==key){
+  $('ctaChoices').dataset.key=key;
+  $('ctaChoices').replaceChildren();
+  for(const [name,value] of options)makeButton('ctaChoices',name,()=>{
+   $('cta').value=value;saveCta();
+   if(name==='전화 상담'&&!outputBrand()[1].trim()){
+    $('footer').focus();$('footer').select();toast('전화 상담에 사용할 실제 번호를 입력하세요.');
+   }
+  });
+ }
+ syncCtaHint();
+}
+$('cta').oninput=saveCta;
+$('editPractice').onclick=()=>{
+ if(busyMedia)return;
+ cardCount=7;
+ try{localStorage.setItem('suncoach.card.count','7');localStorage.setItem(formatKey,'card')}catch{}
+ applyFormat(formats[0]);pickPage(4);
+ $('body').focus({preventScroll:true});$('body').scrollIntoView({block:'center'});
+ toast('5장에는 실제 질문을, 6장에는 원장님의 지도 방법을 적어 보세요.',4400);
+};
+$('editLast').onclick=()=>{
+ pickPage(pageCount()-1);$('title').focus({preventScroll:true});$('title').scrollIntoView({block:'center'});
+};
 // 수업 기록은 기기 메모리에서만 만들며 교육 이슈 문구와 섞지 않는다.
 const lesson={
  id:'lesson',title:'오늘의 독서논술 수업',category:'교실홍보',
@@ -1136,11 +1290,11 @@ const lesson={
 };
 drafts.set(lesson.id,lesson.slides.map(s=>s.slice()));
 const postDrafts=new Map();
-const postKey=()=>topic.id+'-'+format.id;
+const postKey=()=>topic.id+'-'+format.id+'-'+pageCount();
 function socialText(){
- const list=drafts.get(topic.id);
+ const list=visibleSlides();
  const brief=topic===lesson;
- const brand=brandValues().map(s=>s.trim()).filter(s=>s&&!presets.flat().includes(s)&&!s.includes('000-0000'));
+ const brand=outputBrand().map(s=>s.trim());
  const plain=s=>s.replace(/\s*\n\s*/g,' ').trim();
  let text=topic.caption;
  if(format.id==='blog'){
@@ -1148,11 +1302,13 @@ function socialText(){
   text=parts.filter(Boolean).join('\n\n');
   if(topic.article)text+='\n\n교육부 보도자료 원문\n'+topic.article;
  }else if(brief){
-  text=[plain(list[0][0]),list[0][1],...list.slice(1,4).map(s=>plain(s[1])),list[4][1]].filter(Boolean).join('\n\n');
+  text=[plain(list[0][0]),list[0][1],...list.slice(1,-1).map(s=>plain(s[1])),list.at(-1)[1]].filter(Boolean).join('\n\n');
  }
- if(brief||activeMedia().some(Boolean)||format.id==='blog'){
-  if(brand.length)text+='\n\n'+brand.join('\n');
+ if(!brief&&list.length===7){
+  for(const [heading,body] of list.slice(4,6))text+='\n\n'+[plain(heading),body].filter(Boolean).join('\n');
  }
+ const invitation=[...new Set([brand[0],ctaText(),brand[1]])].filter(s=>s&&!text.includes(s));
+ if(invitation.length)text+='\n\n'+invitation.join('\n');
  return [text,topic.hashtags].filter(Boolean).join('\n\n');
 }
 function postText(){return postDrafts.get(postKey())??socialText()}
@@ -1165,7 +1321,7 @@ function syncPost(){
  $('hash').hidden=!ends;
  if($('captionInput').value!==text)$('captionInput').value=text;
  $('restorePost').hidden=!custom;
- $('captionHint').textContent=format.use+'용 · '+(custom?'수정한 게시글을 복사합니다.':format.id==='blog'?'다섯 장의 문구를 본문으로 모았어요.':'공유 전 내 수업 이야기를 한 줄 더해 보세요.');
+ $('captionHint').textContent=format.use+'용 · '+(custom?'직접 수정한 글이에요. 상담 문구나 연락처 변경 시 여기도 확인하세요.':format.id==='blog'?'다섯 장의 문구를 본문으로 모았어요.':'수업 이야기와 상담 안내를 확인한 후 복사하세요.');
 }
 function togglePost(edit){
  $('captionInput').hidden=!edit;$('copyArea').hidden=edit;
@@ -1195,7 +1351,7 @@ function postActions(){
 }
 const mediaGroups=new Map(),inputFiles=$('classFiles');
 function activeMedia(){
- if(!mediaGroups.has(topic.id))mediaGroups.set(topic.id,Array(5).fill(null));
+ if(!mediaGroups.has(topic.id))mediaGroups.set(topic.id,Array(pageCount()).fill(null));
  return mediaGroups.get(topic.id);
 }
 let busyMedia=false,pickMode='one',playSession=null;
@@ -1272,7 +1428,7 @@ function setBusy(state,msg=''){
 }
 function mediaUI(){
  const group=activeMedia(),current=group[page],count=group.filter(Boolean).length;
- $('mediaCount').textContent=count+' / 5장';
+ $('mediaCount').textContent=count+' / '+group.length+'장';
  $('mediaStrip').replaceChildren();
  group.forEach((item,i)=>{
   const btn=makeButton('mediaStrip','',()=>{pickPage(i)});
@@ -1291,12 +1447,12 @@ function mediaUI(){
  $('mediaHint').textContent='여러 개를 선택하면 '+(page+1)+'장부터 빈자리에 순서대로 넣어요. 비어 있는 장은 기본 그림을 사용해요.';
  $('jumpLabel').textContent=(page+1)+'장 '+(current?'자료 편집':'사진·영상 넣기');
  $('mediaControls').hidden=!current;
- $('clearMedia').hidden=!count;
+ $('clearMedia').hidden=!count&&!hiddenMedia.get(topic.id)?.some(Boolean);
  $('playPreview').hidden=$('clipTools').hidden=!current?.asset.file;
- $('moveBefore').hidden=page===0;$('moveAfter').hidden=page===4;
+ $('moveBefore').hidden=page===0;$('moveAfter').hidden=page===group.length-1;
  if(current){
   $('fitMode').textContent=current.fit==='contain'?'영역 채우기':'전체 보이기';
-  $('applyAll').textContent=current.asset.file?'5장에 이어 쓰기':'모든 장에 쓰기';
+  $('applyAll').textContent=current.asset.file?group.length+'장에 이어 쓰기':'모든 장에 쓰기';
   if(current.asset.file){
    $('clipStart').max=Math.max(0,Math.floor((current.asset.duration-.1)*10)/10);
    $('clipStart').value=current.start;
@@ -1336,12 +1492,12 @@ async function importMedia(files,mode){
  engaged=true;stopPlayback();
  if(mode==='lesson'){topic=lesson;showBank();pickPage(0);focusMedia()}
  const selected=topic,items=activeMedia(),index=page;
- const order=mode==='one'?[index]:Array.from({length:5},(_,i)=>(index+i)%5).filter(i=>!items[i]);
- if(!order.length){toast('다섯 장이 모두 찼어요. 교체할 장을 고르고 자료 교체를 눌러 주세요.');return}
+ const order=mode==='one'?[index]:Array.from({length:items.length},(_,i)=>(index+i)%items.length).filter(i=>!items[i]);
+ if(!order.length){toast('모든 장에 자료가 있어요. 교체할 장을 고르고 자료 교체를 눌러 주세요.');return}
  let done=0,failed=0,first;
  setBusy(true,'선택한 파일을 읽는 중이에요.');
  try{
-  for(const file of files.slice(0,5)){
+  for(const file of files.slice(0,items.length)){
    if(done>=order.length)break;
    $('loadingMedia').textContent=(done+1)+'번째 자료를 준비하고 있어요.';
    try{
@@ -1365,12 +1521,12 @@ $('fitMode').onclick=()=>{
 $('removeMedia').onclick=()=>{activeMedia()[page]=null;pickPage(page)};
 $('clearMedia').onclick=()=>{
  if(confirm('현재 주제에 넣은 자료를 모두 뺄까요? 기기의 원본은 그대로 남습니다.')){
-  activeMedia().fill(null);pickPage(page);
+  activeMedia().fill(null);hiddenMedia.delete(topic.id);pickPage(page);
  }
 };
 function moveMedia(dx){
  const list=activeMedia(),to=page+dx;
- if(to<0||to>4)return;
+ if(to<0||to>=list.length)return;
  [list[page],list[to]]=[list[to],list[page]];pickPage(to);
 }
 $('moveBefore').onclick=()=>moveMedia(-1);
@@ -1381,7 +1537,7 @@ async function changeClip(all){
  if(all&&group.some((a,i)=>i!==index&&a)&&!confirm('다른 장에 넣은 자료도 지금 선택한 자료로 바꿀까요?'))return;
  stopPlayback();
  if(!source.asset.file){
-  for(let i=0;i<5;i++)group[i]={...source};
+  for(let i=0;i<group.length;i++)group[i]={...source};
   pickPage(index);return;
  }
  const start=Number($('clipStart').value);
@@ -1390,12 +1546,12 @@ async function changeClip(all){
  try{
   v=await videoFor(source.asset.file);
   const next=group.slice();
-  for(const i of all?[0,1,2,3,4]:[index]){
+  for(const i of all?group.keys():[index]){
    const t=all?Math.min(start+3*i,Math.max(0,v.duration-.05)):start;
    await seek(v,t);
    next[i]=makeItem(source.asset,v,t,source.fit);
   }
-  group.splice(0,5,...next);
+  group.splice(0,group.length,...next);
   if(all)toast('1장부터 3초씩 이어 붙였어요. 영상이 끝나면 마지막 장면을 유지해요.',4000);
  }catch{toast('이 영상의 구간을 읽지 못했어요. 다른 영상을 선택해 주세요.')}
  finally{freeVideo(v);setBusy(false);pickPage(page)}
@@ -1488,7 +1644,7 @@ function renderMediaBody(c,item,frame,p,info){
 }
 function pickPage(index){
  stopPlayback();
- page=(index+5)%5;
+ page=(index+pageCount())%pageCount();syncCta();
  setPressed('pager',page);setPressed('editNav',page);
  [$('title').value,$('body').value]=slide();
  mediaUI();syncPost();
@@ -1507,9 +1663,11 @@ function pickPage(index){
  preview();
 });
 $('reset').onclick=()=>{
- const original=topic.slides[page];
+ const visibleOriginals=topic.slides.slice();
+ if(pageCount()===7)visibleOriginals.splice(4,0,...practiceSlides());
+ const original=visibleOriginals[page];
  if(slide().some((v,i)=>v!==original[i])&&!confirm('현재 장의 제목과 본문을 처음 문구로 되돌릴까요?'))return;
- drafts.get(topic.id)[page]=original.slice();
+ slide().splice(0,2,...original);
  pickPage(page);toast('현재 장의 문구를 복원했어요.');
 };
 $('prev').onclick=()=>pickPage(page-1);
@@ -1749,7 +1907,7 @@ try{
 }catch{}
 const pixels=f=>f.width+' × '+f.height+' px';
 function applyFormat(f){
- format=f;
+ format=f;syncLength();
  $('preview').dataset.format=f.id;
  $('sizeText').textContent=f.use+' · '+pixels(f)+' · 사진·영상';
  setPressed('formats',formats.indexOf(f));
@@ -1762,8 +1920,8 @@ function render(c,model,n,frame=null){
  const {id,width:w,height:h}=model.format;
  const blog=id==='blog',card=id==='card',reel=id==='reel';
  const pad=reel?90:76,headingY=reel?136:card?101:90;
- const lineY=h-(reel?200:card?152:137);
- const footY=h-(reel?110:card?86:78);
+ const contact=footer.trim()&&footer.trim()!==model.cta?footer.trim():'';
+ const lineY=h-(reel?218:card?170:145)-(contact?(reel?64:card?56:53):0);
  const headerSize=reel?43:card?39:36;
  const inset=reel?31:24;
  c.save();
@@ -1787,7 +1945,7 @@ function render(c,model,n,frame=null){
   paintBlock(c,tag,tagX,headingY-tag.height/2,p.ink);
  }
  c.textAlign='right';setFont(c,headerSize,700);c.fillStyle=p.sub;
- c.fillText(two(n+1)+' / 05',w-pad-2,headingY);
+ c.fillText(two(n+1)+' / '+two(model.slides.length),w-pad-2,headingY);
  c.textAlign='left';
  const textWidth=w-pad*2;
  let contentMin;
@@ -1807,9 +1965,10 @@ function render(c,model,n,frame=null){
    desc=layout(c,body,900,1220-head.height,62,520,1.49,Math.max(bodyLines,4));
   }
   const full=head.height+gap+desc.height;
-  const scale=Math.min(1,Math.max(0,(1250-full)/660));
+  const spaceBudget=lineY-280;
+  const scale=Math.min(1,Math.max(0,(spaceBudget-190-full)/660));
   illustration=scale>.34?scale:0;
-  const space=1440-full-illustration*660;
+  const space=spaceBudget-full-illustration*660;
   start=260+space*.39;
   artY=start+full+space*.29;
  }else{
@@ -1847,16 +2006,22 @@ function render(c,model,n,frame=null){
  paintBlock(c,desc,pad,start+head.height+gap,p.sub);
  if(illustration){
   c.save();c.translate(artX-540*illustration,artY);
-  c.scale(illustration,illustration);illustrate(c,p,n);c.restore();
+  c.scale(illustration,illustration);illustrate(c,p,n===model.slides.length-1?4:n>3?n-3:n);c.restore();
  }
  contentMin=Math.min(head.size,desc.size);
  }
- c.fillStyle=p.ink;c.globalAlpha=.2;c.fillRect(pad,lineY,textWidth,3);c.globalAlpha=1;
- const foot=layout(c,footer,textWidth,reel?135:card?98:88,reel?48:card?43:39,680,1.28,1);
+ const badgeHeight=reel?108:card?94:82;
+ const action=layout(c,model.cta,textWidth-56,badgeHeight-12,reel?48:card?43:39,780,1.17,1);
+ c.fillStyle=p.ink;c.beginPath();
+ if(c.roundRect)c.roundRect(pad,lineY,textWidth,badgeHeight,badgeHeight/3);
+ else c.rect(pad,lineY,textWidth,badgeHeight);
+ c.fill();
  c.textAlign='center';
- paintBlock(c,foot,w/2,footY-foot.height/2,p.ink);
+ paintBlock(c,action,w/2,lineY+(badgeHeight-action.height)/2,p.bg);
+ const foot=layout(c,contact,textWidth,reel?88:card?78:68,reel?41:card?38:35,650,1.15,1);
+ paintBlock(c,foot,w/2,lineY+badgeHeight+(reel?17:11),p.ink);
  c.restore();
- return Math.min(contentMin,tag.size,foot.size);
+ return Math.min(contentMin,tag.size,action.size,foot.size);
 }
 const canvas=$('canvas'),ctx=canvas.getContext('2d');
 $('editClassInfo').onclick=()=>{
@@ -1866,19 +2031,18 @@ $('editClassInfo').onclick=()=>{
 };
 function outputBrand(){
  const values=brandValues();
- if(topic===lesson||activeMedia().some(Boolean)){
-  if(values[0].trim()===presets[0][0])values[0]='독서논술 교실';
-  if(values[1].trim()===presets[0][1])values[1]='수업 문의는 메시지로 남겨 주세요';
- }
+ if(values[0].trim()===presets[0][0])values[0]=coaching()?'독서논술 창업 컨설팅':'독서논술 교실';
+ if(values[1].includes('010-0000-0000'))values[1]='';
+ if(values[1]===presets[1][1]&&$('cta').value.includes('프로필 링크'))values[1]='';
  return values;
 }
-const snapshot=()=>({theme,format,brand:outputBrand(),slides:drafts.get(topic.id).map(pair=>pair.slice()),title:topic.title,media:activeMedia().map(m=>m?{...m}:null)});
+const snapshot=()=>({theme,format,brand:outputBrand(),cta:ctaText(),slides:visibleSlides().map(pair=>pair.slice()),title:topic.title,media:activeMedia().map(m=>m?{...m}:null)});
 formats.forEach(f=>{
  const b=makeButton('formats','<span>'+f.label+'</span><small>'+f.ratio+'</small>',()=>{
-  stopPlayback();
+  if(busyMedia||f===format)return;stopPlayback();
   applyFormat(f);
   try{localStorage.setItem(formatKey,f.id)}catch{}
-  preview();
+  pickPage(page>=4?pageCount()-1:page);
  });
  b.style.setProperty('--symbol',Math.round(15*f.width/f.height)+'px');
  b.title=f.use+' · '+pixels(f);
@@ -1888,7 +2052,7 @@ applyFormat(format);
 function preview(){
  syncPost();
  const smallest=render(ctx,snapshot(),page);
- canvas.setAttribute('aria-label',format.label+' '+(page+1)+'장 '+slide().join(' '));
+ canvas.setAttribute('aria-label',format.label+' '+(page+1)+'장 '+slide().join(' ')+' '+ctaText());
  $('titleCount').textContent='('+slide()[0].length+'/100)';
  $('bodyCount').textContent='('+slide()[1].length+'/300)';
  $('tip').textContent=smallest<34?'문구가 길어 글자가 작아졌어요. 글자 수나 빈 줄을 줄이면 더 잘 보여요.':'엔터 키로 줄을 바꿀 수 있어요. 긴 문구는 글자 크기가 자동으로 줄어듭니다.';
@@ -2027,7 +2191,7 @@ async function qrPoster(qr){
   c.drawImage(claySheets[0],0,0,side,side,66,27,303,303);c.restore();
  }
  label('숏폼 좀 잡아봤쌤',680,158,88,brown,612,true);
- label('촬영 없이 사진 5장과 15초 영상 뚝딱!',684,244,36,orange,610);
+ label('촬영 없이 카드뉴스와 15초 영상 뚝딱!',684,244,36,orange,610);
  label('휴대폰 카메라로 QR코드를 찍어 보세요',540,410,48,green,900,true);
  // 51칸을 각각 14픽셀로 그려 경계가 흐려지지 않게 한다.
  panel(164,465,752,752,48,'white',true);
@@ -2097,7 +2261,7 @@ async function buildArchive(job,model,photos,movie,caption){
 header,section{background:#fffcf6;border:1px solid #e8cfae;padding:18px;margin:0 0 14px;border-radius:20px;box-shadow:0 3px 6px #6337000d}
 b,small{color:#326350}h1{font-size:1.45rem;margin:6px 0;line-height:1.36}h2{font-size:1.12rem;margin:0 0 10px}p{margin:.55em 0 0;font-size:.94rem}textarea{width:100%;display:block;resize:vertical;font:inherit;padding:12px;color:inherit;border:1px solid #c9b198;background:white;border-radius:10px}
 button,a{cursor:pointer;display:block;text-align:center;text-decoration:none;font:inherit;font-weight:700;background:#35644f;color:white;width:100%;padding:10px 4px;margin-top:8px;border:0;border-radius:12px}
-[hidden]{display:none}figure{margin:0;min-width:0}img,video{display:block;border-radius:12px;width:100%;height:auto}video{max-height:55vh;background:#282321}.gallery{display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}.gallery a{font-size:15px}
+[hidden]{display:none}figure{margin:0;min-width:0}img,video{display:block;border-radius:12px;width:100%;height:auto}video{max-height:55vh;background:#282321}.gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.gallery a{font-size:15px}
 @media(max-width:640px){.gallery{grid-template-columns:repeat(2,1fr)}section,header{padding:14px}}
 </style></head><body>
 <header><b>숏폼 좀 잡아봤쌤</b><h1>${title}</h1><small>${model.format.label} · ${pixels(model.format)}</small>
@@ -2114,27 +2278,27 @@ ${escape(caption)}</textarea><button id="copy" hidden>게시글 복사</button><
   parts.push(new Blob([`<figure>${media}<a hidden download="${escape(file.name)}">${label}</a></figure>`]));
  }
  if(movie){
-  parts.push('<section><h2>15초 영상 · 무음</h2>');
+  parts.push('<section><h2>'+model.slides.length*3+'초 영상 · 무음</h2>');
   await addFile(movie,0);
   parts.push('</section>');
  }
- parts.push('<section><h2>사진 5장</h2><div class="gallery">');
+ parts.push('<section><h2>사진 '+photos.length+'장</h2><div class="gallery">');
  for(const [i,file] of photos.entries())await addFile(file,i+1);
  parts.push(`</div><p>사진을 순서대로 저장하세요. 휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요.</p></section>
  <script>(${archiveControls.toString()})();<\/script></body></html>`);
  return new Blob(parts,{type:'text/html;charset=utf-8'});
 }
 function addHtmlSave(job,model,photos,movie=null){
- const label=movie?'영상·사진·게시글 HTML로 저장':'사진 5장과 게시글 HTML로 저장';
+ const label=movie?'영상·사진·게시글 HTML로 저장':'사진 '+model.slides.length+'장과 게시글 HTML로 저장';
  const caption=postText();
  const btn=makeButton('result',icon('download')+label,async()=>{
   btn.disabled=true;
   tip.textContent='게시글과 완성 파일을 하나로 묶고 있어요.';
   try{
-   const list=photos||await preparePhotos(model,[0,1,2,3,4],job,()=>{});
+   const list=photos||await preparePhotos(model,model.slides.keys(),job,()=>{});
    const html=await buildArchive(job,model,list,movie,caption);
    job.check();
-   saveFile(html,fileBase(model)+(movie?'_영상포함':'_사진5장')+'.html');
+   saveFile(html,fileBase(model)+(movie?'_영상포함':'_사진'+model.slides.length+'장')+'.html');
    tip.textContent='HTML 다운로드를 시작했어요. 저장한 파일을 브라우저에서 열면 사진'+(movie?'과 영상':'')+'을 다시 저장하고 게시글을 복사할 수 있어요.';
    btn.textContent='HTML 다시 다운로드';
   }catch{
@@ -2148,17 +2312,17 @@ function addHtmlSave(job,model,photos,movie=null){
 $('photos').onclick=()=>showPhotos(false);
 $('htmlSave').onclick=()=>showPhotos(true);
 async function showPhotos(asHtml){
- const job=openBox(asHtml?'HTML로 저장':'사진 5장 저장');
+ const job=openBox(asHtml?'HTML로 저장':'사진 '+pageCount()+'장 저장');
  const model=snapshot();
  message(model.format.use+' · '+pixels(model.format));
- const status=message('고화질 사진 5장을 준비하고 있어요.');
- const meter=progressBar(5);
+ const status=message('고화질 사진 '+model.slides.length+'장을 준비하고 있어요.');
+ const meter=progressBar(model.slides.length);
  try{
-  const files=await preparePhotos(model,[0,1,2,3,4],job,n=>{
-   meter.value=n;status.textContent='사진 '+n+' / 5장 준비했어요.';
+  const files=await preparePhotos(model,model.slides.keys(),job,n=>{
+   meter.value=n;status.textContent='사진 '+n+' / '+model.slides.length+'장 준비했어요.';
   });
   job.check();meter.remove();
-  const strip=document.createElement('div');strip.className='photos';
+  const strip=document.createElement('div');strip.className='photos';strip.classList.toggle('long',files.length>5);
   for(const [i,file] of files.entries()){
    const a=document.createElement('a'),img=new Image();
    a.href=img.src=job.link(file);a.download=file.name;
@@ -2168,9 +2332,9 @@ async function showPhotos(asHtml){
   }
   $('result').append(strip);
   postActions();
-  const share=shareButton(files,'사진 5장 공유·저장',status);
+  const share=shareButton(files,'사진 '+files.length+'장 공유·저장',status);
   status.textContent=share?'아래 공유 버튼을 누르고 사진 저장이나 원하는 앱을 선택하세요. 한 장씩 받으려면 사진을 누르세요.':'사진을 한 장씩 누르면 압축 없이 저장할 수 있어요. 길게 눌러 이미지 저장을 선택해도 됩니다.';
-  if(!share)makeButton('result',icon('download')+'5장 연속 다운로드',async e=>{
+  if(!share)makeButton('result',icon('download')+files.length+'장 연속 다운로드',async e=>{
    const btn=e.currentTarget;btn.disabled=true;
    status.textContent='여러 파일 다운로드를 허용해 주세요. 빠진 사진은 위에서 따로 받을 수 있어요.';
    for(const file of files){
@@ -2248,7 +2412,7 @@ async function encodeMovie(model,job,report){
  });
  try{
   encoder.configure(config);
-  for(let slideNo=0;slideNo<5;slideNo++){
+  for(let slideNo=0;slideNo<model.slides.length;slideNo++){
    const item=model.media[slideNo];
    if(item?.asset.file)sourceVideo=await videoFor(item.asset.file,job.signal);
    else render(context,model,slideNo);
@@ -2269,13 +2433,13 @@ async function encodeMovie(model,job,report){
       await delay(5);
      }
     }
-    if(index%8===0){report(index/(hold*5));await delay(0)}
+    if(index%8===0){report(index/(hold*model.slides.length));await delay(0)}
    }
    await encoder.flush();
    freeVideo(sourceVideo);sourceVideo=null;
   }
   job.check();
-  if(!decoder||samples.length!==5*hold||samples.some((s,i)=>i&&s.timestamp<=samples[i-1].timestamp))throw new Error('순서 확인 실패');
+  if(!decoder||samples.length!==model.slides.length*hold||samples.some((s,i)=>i&&s.timestamp<=samples[i-1].timestamp))throw new Error('순서 확인 실패');
   return mp4File(samples,decoder,surface.width,surface.height,fps);
  }finally{freeVideo(sourceVideo);if(encoder.state!=='closed')encoder.close();surface.width=surface.height=1}
 }
@@ -2313,7 +2477,7 @@ async function recordMovie(model,job,report){
    job.check();
    if(document.hidden||failed||rec.state==='inactive')throw new Error('interrupted');
    const elapsed=performance.now()-start;
-   if(elapsed>=15000)break;
+   if(elapsed>=model.slides.length*3000)break;
    const index=Math.floor(elapsed/3000);
    if(index!==current){
     videos[current]?.pause();current=index;
@@ -2323,7 +2487,7 @@ async function recordMovie(model,job,report){
    if(videos[index])render(context,model,index,videos[index]);
    // 정지된 화면도 녹화기에 매 프레임 전달한다.
    context.fillStyle=palettes[model.theme].bg;context.fillRect(0,0,1,1);
-   report(elapsed/15000);
+   report(elapsed/(model.slides.length*3000));
    await delay(40);
   }
   rec.stop();await stopped;
@@ -2336,10 +2500,10 @@ async function recordMovie(model,job,report){
  }
 }
 $('movie').onclick=async()=>{
- const job=openBox('15초 영상 만들기');
+ const job=openBox(pageCount()*3+'초 영상 만들기');
  const model=snapshot();
  if(palettes[model.theme].clay)await artReady;
- const status=message('5장을 한 장당 3초씩 무음 영상으로 만들어요.\n제작이 끝날 때까지 이 화면을 열어 두세요.');
+ const status=message(model.slides.length+'장을 한 장당 3초씩 무음 영상으로 만들어요.\n제작이 끝날 때까지 이 화면을 열어 두세요.');
  const meter=progressBar(100);
  const report=f=>{
   meter.value=Math.floor(f*100);
@@ -2353,16 +2517,16 @@ $('movie').onclick=async()=>{
    try{blob=await encodeMovie(model,job,report)}catch(e){job.check()}
   }
   if(!blob){
-   status.textContent='이 기기에서는 15초 동안 실시간으로 영상을 만듭니다. 다른 화면으로 이동하지 마세요.';
+   status.textContent='이 기기에서는 '+model.slides.length*3+'초 동안 실시간으로 영상을 만듭니다. 다른 화면으로 이동하지 마세요.';
    blob=await recordMovie(model,job,report);
   }
   job.check();
   const ext=blob.type==='video/mp4'?'mp4':'webm';
-  const file=new File([blob],fileBase(model)+'_15초.'+ext,{type:blob.type});
+  const file=new File([blob],fileBase(model)+'_'+model.slides.length*3+'초.'+ext,{type:blob.type});
   const video=document.createElement('video');
   video.controls=true;video.playsInline=true;video.preload='auto';video.src=job.link(file);
-  meter.remove();$('boxTitle').textContent='15초 영상 미리보기';
-  status.textContent='5장 × 3초 · '+pixels(model.format)+' · 무음 '+ext.toUpperCase();
+  meter.remove();$('boxTitle').textContent=model.slides.length*3+'초 영상 미리보기';
+  status.textContent=model.slides.length+'장 × 3초 · '+pixels(model.format)+' · 무음 '+ext.toUpperCase();
   if(ext==='webm')status.textContent+='\n이 기기에서는 WebM으로 저장돼요. MP4가 필요하면 최신 Chrome이나 Safari로 열어 보세요.';
   $('result').prepend(video);
   video.onerror=()=>{status.textContent='이 브라우저에서 미리보기를 열지 못했어요. 파일을 내려받아 확인하세요.'};
@@ -2384,8 +2548,8 @@ async function download(batch){
  const model=snapshot(),index=page,base=fileBase(model);
  $('single').disabled=$('all').disabled=true;
  try{
-  const list=await preparePhotos(model,batch?[0,1,2,3,4]:[index],null,n=>{
-   if(batch)$('zipLabel').textContent=n+' / 5장 만드는 중';
+  const list=await preparePhotos(model,batch?model.slides.keys():[index],null,n=>{
+   if(batch)$('zipLabel').textContent=n+' / '+model.slides.length+'장 만드는 중';
   });
   const files=list.map(blob=>({blob,name:blob.name}));
   if(!batch){
@@ -2396,16 +2560,16 @@ async function download(batch){
    $('zipLabel').textContent='압축하는 중…';
    const zip=new JSZip();
    for(const file of files)zip.file(file.name,file.blob);
-   saveFile(await zip.generateAsync({type:'blob'}),base+'_5장.zip');
-   toast('슬라이드 5장을 담은 ZIP 다운로드를 시작했어요.');
+   saveFile(await zip.generateAsync({type:'blob'}),base+'_'+model.slides.length+'장.zip');
+   toast('슬라이드 '+model.slides.length+'장을 담은 ZIP 다운로드를 시작했어요.');
   }catch{
-   toast('압축할 수 없어 PNG 5장을 차례로 저장합니다. 브라우저에서 여러 파일 다운로드를 허용해 주세요.',7500);
+   toast('압축할 수 없어 PNG '+model.slides.length+'장을 차례로 저장합니다. 브라우저에서 여러 파일 다운로드를 허용해 주세요.',7500);
    for(const file of files){saveFile(file.blob,file.name);await delay(500)}
   }
  }catch{toast('이미지를 저장하지 못했어요. 브라우저의 다운로드 설정을 확인해 주세요.',5000)}
  finally{
   $('single').disabled=$('all').disabled=false;
-  $('zipLabel').textContent='5장 전체 저장 (ZIP)';
+  $('zipLabel').textContent=pageCount()+'장 전체 저장 (ZIP)';
  }
 }
 $('single').onclick=()=>download(false);
