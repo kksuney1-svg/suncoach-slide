@@ -24,13 +24,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: 교육부 공개 보도자료 읽기
-        run: python3 scripts/education_news.py "$RUNNER_TEMP/education.json"
+        run: |
+          if git ls-remote --exit-code --heads origin education-news >/dev/null; then
+            git fetch --depth=1 origin refs/heads/education-news
+            git show FETCH_HEAD:education.json > "$RUNNER_TEMP/previous.json"
+          fi
+          python3 scripts/education_news.py "$RUNNER_TEMP/education.json" "$RUNNER_TEMP/previous.json"
       - name: 앱에서 읽는 소식 목록 갱신
         shell: bash
         run: |
           set -eu
-          if git ls-remote --exit-code --heads origin education-news >/dev/null; then
-            git fetch --depth=1 origin refs/heads/education-news
+          if [ -f "$RUNNER_TEMP/previous.json" ]; then
             git switch -c education-news FETCH_HEAD
             python3 - "$RUNNER_TEMP/education.json" <<'PY'
           import json, sys

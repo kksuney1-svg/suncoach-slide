@@ -766,7 +766,8 @@ const initialNews={"checked":"2026-12-13T15:41:00+09:00","items":[{"seq":"108081
 function lessonFromRelease(row,idea){
  const [,symbol,tag,group,hook,question,action,exercise]=idea;
  const date=row.date.replaceAll('-','.');
- const original='https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq='+row.seq+'&lev=0&m=020402&s=moe';
+ const original=row.origin==='briefing'?'https://www.korea.kr/briefing/pressReleaseView.do?newsId='+row.seq:
+  'https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq='+row.seq+'&lev=0&m=020402&s=moe';
  const publisher='교육부 · '+date;
  const naverTerms=row.title.replace(/^\([^)]*\)|^\[[^\]]*\]/g,'').match(/[가-힣A-Za-z0-9]{2,}/g)||[];
  return {
@@ -798,7 +799,7 @@ function parseNews(payload){
   topics.push(lessonFromRelease(row,idea));used.add(idea[2]);
   if(topics.length===8)break;
  }
- return topics.length?{topics,checked:payload.checked}:null;
+ return topics.length?{topics,checked:payload.checked,fallback:payload.fallback===true}:null;
 }
 
 let feed=parseNews(initialNews),mode='all',refreshing=false,engaged=false;
@@ -818,7 +819,8 @@ function infoText(failed){
  $('lastChecked').textContent=(failed?'저장된 목록 · ':old?'갱신 지연 · ':'교육부 확인 · ')+date;
  $('lastChecked').classList.toggle('stale',failed||old);
  $('feedHelp').textContent=failed?'새 목록을 읽지 못해 마지막으로 저장된 주제를 표시합니다. 인터넷 연결을 확인하고 다시 눌러 주세요.':
- old?'교육부 자료를 확인한 지 하루가 지났습니다. 게시 전 원문과 발표일을 확인하세요.':'교육부 보도자료를 하루 4번 확인합니다. 분야별 최근 소식을 최대 8개까지 보여 드려요.';
+ old?'교육부 자료를 확인한 지 하루가 지났습니다. 게시 전 원문과 발표일을 확인하세요.':
+ feed.fallback?'교육부 사이트 연결이 지연되어 정책브리핑에서 교육부 발표를 확인했습니다.':'교육부 보도자료를 하루 4번 확인합니다. 분야별 최근 소식을 최대 8개까지 보여 드려요.';
 }
 function ensureDrafts(){
  feed.topics.forEach(t=>{
@@ -855,7 +857,7 @@ async function refreshNews(manual=false){
     topic=feed.topics[0];pickPage(0);
    }
    showBank();
-  }else feed.checked=next.checked;
+  }else {feed.checked=next.checked;feed.fallback=next.fallback}
   try{localStorage.setItem(feedStorage,raw)}catch{}
   infoText(false);
   if(manual)toast(changed?'교육부 소식 목록을 갱신했어요.':'새로 추가된 주제가 없어요. 교육부 자료는 하루 네 번 확인합니다.');
@@ -872,7 +874,8 @@ function newsNote(t){
  const headline=document.createElement('strong');
  headline.textContent=t.title;
  const row=document.createElement('div');row.className='newsLinks';
- for(const [label,url] of [['교육부 원문',t.article],['관련 네이버 뉴스',t.naver]]){
+ const source=t.article.startsWith('https://www.korea.kr/')?'교육부 원문(정책브리핑)':'교육부 원문';
+ for(const [label,url] of [[source,t.article],['관련 네이버 뉴스',t.naver]]){
   const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';a.href=url;
   a.textContent=label+' ↗';row.append(a);
  }
