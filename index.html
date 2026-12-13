@@ -472,6 +472,63 @@ button:active{transform:translateY(1px)}
  #preview[data-format="blog"] #next{right:calc(50% - 51px)}
 }
 @media(max-width:390px){#formats button{font-size:13px}}
+/* 수업 자료를 고르고 바로 게시할 수 있는 문구를 정리하는 영역 */
+#lessonStart{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:14px 19px;margin:0 0 17px;width:100%;background:var(--sage);border-radius:19px;box-shadow:var(--clayShadow);color:#fffdf5}
+#lessonStart>svg:first-child{width:30px;height:30px}
+#lessonStart>span{flex:1}
+#lessonStart strong{font-size:19px;line-height:1.3}
+#lessonStart small{display:block;font-weight:500;font-size:14px;margin-top:2px;color:#fffaed}
+#lessonStart:hover{filter:brightness(1.06)}
+#classMedia{padding:16px;margin-top:16px;background:#fff7e9;border-radius:17px;border:1px solid #efd9bb;box-shadow:var(--press)}
+#classMedia h3{margin:0;font-size:17px}
+#classMedia p,#captionHint,#clipStatus{font-size:14px;line-height:1.5;color:#634931}
+#classMedia p{margin:8px 0}
+#classMedia .row,.postHead{flex-wrap:wrap}
+#classMedia .btn,#openFiles{min-height:43px;padding:8px 12px;font-size:15px;gap:6px}
+#classMedia .btn svg{width:18px}
+#mediaCount{font-size:14px;color:#396553;font-weight:700}
+#mediaStrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+#mediaStrip button{padding:4px;border:2px solid transparent;background:#f9e9d6;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#6c503a;font-size:13px}
+#mediaStrip button[aria-pressed=true]{border-color:#386851;background:#e8efdd;color:#214a39}
+#mediaStrip img,#mediaStrip .placeholder{display:grid;place-items:center;width:100%;height:clamp(50px,6vw,84px);object-fit:cover;background:#fff9f0;border-radius:7px;font-size:21px}
+#mediaStrip svg{width:22px}
+#mediaControls{margin:14px 0}
+#mediaActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#clipStart{padding:4px 0;height:35px;cursor:pointer;accent-color:#32614e;box-shadow:none}
+#clipTools{padding:10px 0;border-top:1px solid var(--line);margin-top:10px}
+#classMedia .privacy{margin:12px 0 0;color:#71482f;font-size:13px}
+#classMedia .link{font-size:14px;min-height:35px}
+#dropMedia.drag{outline:3px dashed #47795b;outline-offset:4px}
+#loadingMedia:not([hidden]){font-weight:700;color:#27583c}
+#mediaPreviewTools{display:flex;justify-content:center;gap:17px;align-items:center;flex-wrap:wrap;font-size:14px;margin:5px 0 0}
+#mediaPreviewTools .link{gap:4px}
+#mediaPreviewTools+ #pager{margin-top:8px}
+#captionInput{font-size:15px;line-height:1.6;min-height:205px;margin-top:10px}
+#captionHint{margin-top:8px}
+.postHead{gap:4px;margin-top:5px}
+.postHead .link{min-height:38px}
+#result .postCopy{background:#e7f1e0;color:#325849}
+#result .postTip{font-size:14px;color:#4f4231}
+#quickView{display:none}
+@media(max-width:960px){
+ #quickView{display:flex}
+ #classMedia{scroll-margin-top:58px}
+}
+@media(max-width:690px){
+ #lessonStart{padding:11px 13px;gap:10px;margin-bottom:13px}
+ #lessonStart strong{font-size:16px}
+ #lessonStart small{font-size:12.5px}
+ #lessonStart>svg:first-child{width:24px;height:24px}
+ #classMedia{padding:12px}
+ #mediaStrip{gap:4px}
+ #mediaStrip button{font-size:12px;padding:2px}
+ #classMedia .btn{font-size:14px;padding:8px 5px}
+ #classMedia .btn svg{width:16px}
+ #classMedia h3{font-size:16px}
+ #mediaActions{gap:7px}
+ #classMedia .privacy{font-size:13px}
+ #mediaPreviewTools{gap:9px}
+}
 </style>
 </head>
 <body data-view="edit">
@@ -509,6 +566,7 @@ button:active{transform:translateY(1px)}
    </div>
    <span class="clay plant" aria-hidden="true"></span>
   </div>
+  <button id="lessonStart"><span data-icon="photo"></span><span><strong>내 수업 사진·영상으로 시작</strong><small>갤러리에서 최대 5개 선택 · 오늘의 수업 기록</small></span><span data-icon="right"></span></button>
   <section class="panel" id="bank">
    <div class="between">
     <div class="steps"><span class="pill">STEP 1</span><h2>교육 이슈 뱅크</h2></div>
@@ -549,6 +607,42 @@ button:active{transform:translateY(1px)}
    <div class="between" id="wording"><h3 style="margin:0">슬라이드 문구</h3><button class="link" id="reset"><span data-icon="reset"></span>이 장 원문 복원</button></div>
    <p id="note"></p>
    <div id="editNav" class="choose" role="group" aria-label="편집할 슬라이드"></div>
+   <section id="classMedia" aria-label="수업 사진과 영상">
+    <div class="between"><h3>수업 사진·영상</h3><span id="mediaCount"></span></div>
+    <div id="dropMedia">
+     <div id="mediaStrip" aria-label="자료를 넣을 장 선택" role="group"></div>
+     <input type="file" id="classFiles" accept="image/*,video/*,.heic,.mov,.m4v" multiple hidden>
+     <div id="mediaActions">
+      <button class="btn primary" id="openFiles"><span data-icon="photo"></span>사진·영상 선택</button>
+      <button class="btn" id="addMany">여러 장 한 번에</button>
+     </div>
+     <p id="mediaHint"></p>
+     <p id="loadingMedia" role="status" hidden></p>
+    </div>
+    <div id="mediaControls" hidden>
+     <div class="row">
+      <button class="btn" id="fitMode"></button>
+      <button class="btn" id="applyAll"></button>
+      <button class="link" id="removeMedia">첨부 빼기</button>
+     </div>
+     <div id="clipTools" hidden>
+      <label for="clipStart" id="clipStatus"></label>
+      <input type="range" id="clipStart" min="0" step="0.1" value="0">
+      <button id="playEdit" class="btn">선택 구간 재생</button>
+      <p>사진에는 시작 장면이 들어가요. 영상은 장마다 3초씩 무음으로 재생되며 남은 시간에는 마지막 장면이 유지돼요.</p>
+     </div>
+     <div class="row">
+      <button class="link" id="moveBefore">← 앞 장과 바꾸기</button>
+      <button class="link" id="moveAfter">뒤 장과 바꾸기 →</button>
+     </div>
+    </div>
+    <div class="between">
+     <button class="link" id="clearMedia" hidden>이 주제의 첨부 전체 지우기</button>
+     <button class="link" id="quickView">미리보기로 이동 →</button>
+    </div>
+    <button class="link" id="editClassInfo">교실명·연락처 수정</button>
+    <p class="privacy">원본은 서버로 보내지 않아요. 창을 닫거나 새로고침하면 첨부 자료가 사라져요. 게시 전 학생의 얼굴·이름과 공개 동의 여부를 확인해 주세요.</p>
+   </section>
    <label class="field">제목 <span class="muted" id="titleCount"></span><textarea id="title" rows="2" maxlength="100"></textarea></label>
    <label class="field">본문 <span class="muted" id="bodyCount"></span><textarea id="body" rows="4" maxlength="300"></textarea></label>
    <p class="muted" id="tip">엔터 키로 줄을 바꿀 수 있어요. 긴 문구는 글자 크기가 자동으로 줄어듭니다.</p>
@@ -567,6 +661,10 @@ button:active{transform:translateY(1px)}
    <div class="screen"><canvas id="canvas" width="1080" height="1920" role="img"></canvas></div>
    <button id="next" class="arrow" aria-label="다음 슬라이드"><span data-icon="right"></span></button>
   </div>
+  <div id="mediaPreviewTools">
+   <button class="link" id="jumpMedia"><span data-icon="photo"></span><span id="jumpLabel">사진·영상 넣기</span></button>
+   <button class="link" id="playPreview" hidden>선택 구간 재생</button>
+  </div>
   <div class="center choose" id="pager" role="group" aria-label="미리 볼 슬라이드"></div>
   <div class="actions">
    <button class="btn" id="photos"><span data-icon="photo"></span>사진 5장 저장</button>
@@ -578,6 +676,9 @@ button:active{transform:translateY(1px)}
   </div>
   <div class="caption">
    <div class="between"><h3>추천 캡션 &amp; 해시태그</h3><button class="btn" id="copy"><span data-icon="copy"></span>원클릭 복사</button></div>
+   <div id="captionHint"></div>
+   <div class="between postHead"><button class="link" id="editPost"><span data-icon="pencil"></span>게시글 수정</button><button class="link" id="restorePost" hidden>자동 문구로 복원</button></div>
+   <textarea id="captionInput" aria-label="게시글과 해시태그 수정" hidden></textarea>
    <div id="copyArea" class="select-text"><p id="caption"></p><p id="hash"></p></div>
    <button class="link" id="backToSlide">미리보기로 돌아가기<span data-icon="up"></span></button>
   </div>
@@ -1018,16 +1119,380 @@ setPressed('themes',theme);
  makeButton('editNav',label,()=>pickPage(i));
  makeButton('pager',String(i+1),()=>pickPage(i)).setAttribute('aria-label',label);
 });
+// 수업 기록은 기기 메모리에서만 만들며 교육 이슈 문구와 섞지 않는다.
+const lesson={
+ id:'lesson',title:'오늘의 독서논술 수업',category:'교실홍보',
+ slides:[
+  ['오늘의 독서논술\n수업 한 장면','어떤 책을 읽고 어떤 생각을 나눴을까요?'],
+  ['오늘 함께 읽은 책','가장 기억에 남는 장면을 찾아보세요.'],
+  ['생각을 여는 질문','내가 주인공이라면\n어떤 선택을 했을까요?'],
+  ['내 생각을 한 줄로','“나는 이렇게 생각해요. 왜냐하면…”\n내가 고른 장면을 근거로 써 봐요.'],
+  ['우리 교실이\n궁금하신가요?','아이의 학년과 궁금한 점을 알려 주세요.']
+ ],hashtags:'#독서논술 #독서토론 #글쓰기 #수업기록'
+};
+drafts.set(lesson.id,lesson.slides.map(s=>s.slice()));
+const postDrafts=new Map();
+const postKey=()=>topic.id+'-'+format.id;
+function socialText(){
+ const list=drafts.get(topic.id);
+ const brief=topic===lesson;
+ const brand=brandValues().map(s=>s.trim()).filter(s=>s&&!presets.flat().includes(s)&&!s.includes('000-0000'));
+ const plain=s=>s.replace(/\s*\n\s*/g,' ').trim();
+ let text=topic.caption;
+ if(format.id==='blog'){
+  const parts=list.map(([title,body])=>[plain(title),body.trim()].filter(Boolean).join('\n'));
+  text=parts.filter(Boolean).join('\n\n');
+  if(topic.article)text+='\n\n교육부 보도자료 원문\n'+topic.article;
+ }else if(brief){
+  text=[plain(list[0][0]),list[0][1],...list.slice(1,4).map(s=>plain(s[1])),list[4][1]].filter(Boolean).join('\n\n');
+ }
+ if(brief||activeMedia().some(Boolean)||format.id==='blog'){
+  if(brand.length)text+='\n\n'+brand.join('\n');
+ }
+ return [text,topic.hashtags].filter(Boolean).join('\n\n');
+}
+function postText(){return postDrafts.get(postKey())??socialText()}
+function syncPost(){
+ const key=postKey(),custom=postDrafts.has(key);
+ const text=postText(),hash=topic.hashtags||'';
+ const ends=hash&&text.endsWith(hash);
+ $('caption').textContent=ends?text.slice(0,-hash.length).trimEnd():text;
+ $('hash').textContent=ends?hash:'';
+ $('hash').hidden=!ends;
+ if($('captionInput').value!==text)$('captionInput').value=text;
+ $('restorePost').hidden=!custom;
+ $('captionHint').textContent=format.use+'용 · '+(custom?'수정한 게시글을 복사합니다.':format.id==='blog'?'다섯 장의 문구를 본문으로 모았어요.':'공유 전 내 수업 이야기를 한 줄 더해 보세요.');
+}
+function togglePost(edit){
+ $('captionInput').hidden=!edit;$('copyArea').hidden=edit;
+ $('editPost').textContent=edit?'수정 완료':'게시글 수정';
+ if(edit){$('captionInput').focus();$('captionInput').scrollIntoView({block:'nearest'})}
+}
+$('editPost').onclick=()=>togglePost($('captionInput').hidden);
+$('captionInput').oninput=()=>{postDrafts.set(postKey(),$('captionInput').value);syncPost()};
+$('restorePost').onclick=()=>{
+ if(confirm('수정한 게시글을 이 크기의 자동 문구로 되돌릴까요?')){
+  postDrafts.delete(postKey());syncPost();togglePost(false);
+ }
+};
+function postActions(){
+ const tip=message(format.id==='blog'?'게시글을 복사해 블로그에 붙여 넣고 파일을 첨부하세요.':
+  '게시글을 복사한 뒤 공유할 앱을 고르세요. 앱이 보이지 않으면 파일을 저장해 직접 첨부하세요.');
+ tip.className='postTip';
+ makeButton('result',icon('copy')+format.use+' 게시글 복사',async e=>{
+  const btn=e.currentTarget;
+  if(await copyPost()){
+   btn.textContent='✓ 게시글 복사 완료';
+  }else{
+   const box=document.createElement('textarea');box.readOnly=true;box.value=postText();btn.after(box);box.select();
+   tip.textContent='선택된 문구를 복사한 뒤 사용해 주세요.';
+  }
+ },'btn postCopy');
+}
+const mediaGroups=new Map(),inputFiles=$('classFiles');
+function activeMedia(){
+ if(!mediaGroups.has(topic.id))mediaGroups.set(topic.id,Array(5).fill(null));
+ return mediaGroups.get(topic.id);
+}
+let busyMedia=false,pickMode='one',playSession=null;
+function waitMedia(v,event,action,signal){
+ return new Promise((resolve,reject)=>{
+  const finish=error=>{
+   clearTimeout(timeout);
+   v.removeEventListener(event,done);v.removeEventListener('error',fail);
+   signal?.removeEventListener('abort',fail);
+   error?reject(error):resolve();
+  };
+  const done=()=>finish(),fail=()=>finish(new Error('미디어를 읽지 못했습니다.'));
+  const timeout=setTimeout(fail,14000);
+  v.addEventListener(event,done);v.addEventListener('error',fail);
+  if(signal?.aborted){fail();return}
+  signal?.addEventListener('abort',fail,{once:true});
+  try{action()}catch{fail()}
+ });
+}
+function freeVideo(v){
+ if(!v)return;
+ const url=v.src;v.pause();v.removeAttribute('src');v.load();
+ if(url.startsWith('blob:'))URL.revokeObjectURL(url);
+}
+async function videoFor(file,signal){
+ const v=document.createElement('video');
+ v.muted=true;v.defaultMuted=true;v.preload='auto';v.playsInline=true;
+ try{
+  await waitMedia(v,'loadeddata',()=>{v.src=URL.createObjectURL(file);v.load()},signal);
+  if(!Number.isFinite(v.duration)||v.duration<=0||!v.videoWidth)throw Error('영상 형식');
+  return v;
+ }catch(e){freeVideo(v);throw e}
+}
+async function seek(v,seconds,signal){
+ const target=Math.min(Math.max(0,seconds),Math.max(0,v.duration-.045));
+ if(!v.seeking&&Math.abs(v.currentTime-target)<.0005&&v.readyState>=2)return;
+ await waitMedia(v,'seeked',()=>v.currentTime=target,signal);
+}
+function raster(source,maxSide){
+ const w=source.videoWidth||source.naturalWidth||source.width,h=source.videoHeight||source.naturalHeight||source.height;
+ if(!(w&&h))throw Error('빈 이미지');
+ const scale=Math.min(1,maxSide/Math.max(w,h)),cv=document.createElement('canvas');
+ cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));
+ const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(source,0,0,cv.width,cv.height);
+ return cv;
+}
+function makeItem(asset,source,start=0,fit='contain'){
+ const still=raster(source,1800);
+ return {asset,still,thumb:raster(still,175).toDataURL('image/jpeg',.8),start,fit};
+}
+async function loadLocal(file){
+ if(file.type.startsWith('video/')||/\.(mp4|mov|m4v|webm|3gp)$/i.test(file.name)){
+  const v=await videoFor(file);
+  try{return makeItem({file,duration:v.duration},v)}finally{freeVideo(v)}
+ }
+ if(file.type==='image/svg+xml'||/\.svgz?$/i.test(file.name))throw Error('형식');
+ const image=new Image(),url=URL.createObjectURL(file);
+ try{
+  image.src=url;await image.decode();
+  return makeItem({},image);
+ }finally{URL.revokeObjectURL(url)}
+}
+function clipTime(item,t=0){return Math.min(item.start+t,Math.max(0,item.asset.duration-.045))}
+function clipLabel(item,start){
+ const end=Math.min(item.asset.duration,start+3);
+ $('clipStatus').textContent='영상 구간  '+start.toFixed(1)+'초 ~ '+end.toFixed(1)+'초  /  전체 '+item.asset.duration.toFixed(1)+'초';
+}
+function setBusy(state,msg=''){
+ busyMedia=state;
+ for(const id of ['lessonStart','openFiles','addMany','removeMedia','clearMedia','applyAll','moveBefore','moveAfter','clipStart','playEdit','playPreview','single','all','photos','movie','fitMode']){
+  $(id).disabled=state;
+ }
+ $('loadingMedia').hidden=!state;$('loadingMedia').textContent=msg;
+}
+function mediaUI(){
+ const group=activeMedia(),current=group[page],count=group.filter(Boolean).length;
+ $('mediaCount').textContent=count+' / 5장';
+ $('mediaStrip').replaceChildren();
+ group.forEach((item,i)=>{
+  const btn=makeButton('mediaStrip','',()=>{pickPage(i)});
+  const desc=item?.asset.file?'영상':item?'사진':'비어 있음';
+  btn.setAttribute('aria-label',(i+1)+'장 '+desc+' 선택');
+  if(item){
+   const img=new Image();img.src=item.thumb;img.alt='';btn.append(img);
+  }else{
+   const place=document.createElement('span');place.className='placeholder';place.textContent='+';btn.append(place);
+   btn.onclick=()=>{pickPage(i);selectFiles('one')};
+  }
+  const label=document.createElement('span');label.textContent=(i+1)+'장'+(item?.asset.file?' ▶':'');btn.append(label);
+ });
+ setPressed('mediaStrip',page);
+ $('openFiles').textContent=(page+1)+'장 '+(current?'자료 교체':'사진·영상 넣기');
+ $('mediaHint').textContent='여러 개를 선택하면 '+(page+1)+'장부터 빈자리에 순서대로 넣어요. 비어 있는 장은 기본 그림을 사용해요.';
+ $('jumpLabel').textContent=(page+1)+'장 '+(current?'자료 편집':'사진·영상 넣기');
+ $('mediaControls').hidden=!current;
+ $('clearMedia').hidden=!count;
+ $('playPreview').hidden=$('clipTools').hidden=!current?.asset.file;
+ $('moveBefore').hidden=page===0;$('moveAfter').hidden=page===4;
+ if(current){
+  $('fitMode').textContent=current.fit==='contain'?'영역 채우기':'전체 보이기';
+  $('applyAll').textContent=current.asset.file?'5장에 이어 쓰기':'모든 장에 쓰기';
+  if(current.asset.file){
+   $('clipStart').max=Math.max(0,Math.floor((current.asset.duration-.1)*10)/10);
+   $('clipStart').value=current.start;
+   clipLabel(current,current.start);
+  }
+ }
+}
+function focusMedia(){
+ toggleView(false);
+ const y=$('classMedia').getBoundingClientRect().top+window.scrollY;
+ window.scrollTo(0,Math.max(0,y-(innerWidth>=1220?35:document.querySelector('header').offsetHeight+10)));
+}
+function selectFiles(mode){
+ if(busyMedia)return;
+ stopPlayback();
+ pickMode=mode;inputFiles.value='';inputFiles.multiple=mode!=='one';inputFiles.click();
+}
+$('lessonStart').onclick=()=>{
+ if(mediaGroups.get(lesson.id)?.some(Boolean)){
+  topic=lesson;showBank();pickPage(0);focusMedia();
+ }else selectFiles('lesson');
+};
+$('openFiles').onclick=()=>selectFiles('one');
+$('addMany').onclick=()=>selectFiles('batch');
+$('quickView').onclick=()=>toggleView(true);
+$('jumpMedia').onclick=focusMedia;
+inputFiles.onchange=()=>{
+ const files=Array.from(inputFiles.files);inputFiles.value='';
+ importMedia(files,pickMode);
+};
+const drop=$('dropMedia');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
+drop.ondragleave=()=>drop.classList.remove('drag');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');importMedia(Array.from(e.dataTransfer.files),'batch')};
+async function importMedia(files,mode){
+ if(busyMedia||!files.length)return;
+ engaged=true;stopPlayback();
+ if(mode==='lesson'){topic=lesson;showBank();pickPage(0);focusMedia()}
+ const selected=topic,items=activeMedia(),index=page;
+ const order=mode==='one'?[index]:Array.from({length:5},(_,i)=>(index+i)%5).filter(i=>!items[i]);
+ if(!order.length){toast('다섯 장이 모두 찼어요. 교체할 장을 고르고 자료 교체를 눌러 주세요.');return}
+ let done=0,failed=0,first;
+ setBusy(true,'선택한 파일을 읽는 중이에요.');
+ try{
+  for(const file of files.slice(0,5)){
+   if(done>=order.length)break;
+   $('loadingMedia').textContent=(done+1)+'번째 자료를 준비하고 있어요.';
+   try{
+    const item=await loadLocal(file);
+    const slot=order[done++];
+    if(first===undefined)first=slot;
+    items[slot]=item;
+   }catch{failed++}
+  }
+ }finally{
+  setBusy(false);
+  if(topic===selected)pickPage(first??index);
+ }
+ const skipped=files.length-done-failed;
+ const text=[done?done+'개를 넣었어요.':'',failed?failed+'개를 읽지 못했어요. JPG, PNG 또는 MP4로 다시 시도해 주세요.':'',skipped?'빈자리만큼만 넣었어요.':''].filter(Boolean).join(' ');
+ toast(text,failed||skipped?5700:2300);
+}
+$('fitMode').onclick=()=>{
+ const a=activeMedia()[page];a.fit=a.fit==='contain'?'cover':'contain';pickPage(page);
+};
+$('removeMedia').onclick=()=>{activeMedia()[page]=null;pickPage(page)};
+$('clearMedia').onclick=()=>{
+ if(confirm('현재 주제에 넣은 자료를 모두 뺄까요? 기기의 원본은 그대로 남습니다.')){
+  activeMedia().fill(null);pickPage(page);
+ }
+};
+function moveMedia(dx){
+ const list=activeMedia(),to=page+dx;
+ if(to<0||to>4)return;
+ [list[page],list[to]]=[list[to],list[page]];pickPage(to);
+}
+$('moveBefore').onclick=()=>moveMedia(-1);
+$('moveAfter').onclick=()=>moveMedia(1);
+async function changeClip(all){
+ const group=activeMedia(),index=page,source=group[index];
+ if(busyMedia||!source)return;
+ if(all&&group.some((a,i)=>i!==index&&a)&&!confirm('다른 장에 넣은 자료도 지금 선택한 자료로 바꿀까요?'))return;
+ stopPlayback();
+ if(!source.asset.file){
+  for(let i=0;i<5;i++)group[i]={...source};
+  pickPage(index);return;
+ }
+ const start=Number($('clipStart').value);
+ setBusy(true,'영상의 시작 장면을 준비하고 있어요.');
+ let v;
+ try{
+  v=await videoFor(source.asset.file);
+  const next=group.slice();
+  for(const i of all?[0,1,2,3,4]:[index]){
+   const t=all?Math.min(start+3*i,Math.max(0,v.duration-.05)):start;
+   await seek(v,t);
+   next[i]=makeItem(source.asset,v,t,source.fit);
+  }
+  group.splice(0,5,...next);
+  if(all)toast('1장부터 3초씩 이어 붙였어요. 영상이 끝나면 마지막 장면을 유지해요.',4000);
+ }catch{toast('이 영상의 구간을 읽지 못했어요. 다른 영상을 선택해 주세요.')}
+ finally{freeVideo(v);setBusy(false);pickPage(page)}
+}
+$('clipStart').oninput=()=>clipLabel(activeMedia()[page],Number($('clipStart').value));
+$('clipStart').onchange=()=>changeClip(false);
+$('applyAll').onclick=()=>changeClip(true);
+function playLabel(on){
+ for(const id of ['playPreview','playEdit'])$(id).textContent=on?'재생 멈추기':'선택 구간 재생';
+}
+function stopPlayback(){
+ if(playSession){
+  playSession.abort();playSession=null;playLabel(false);preview();
+ }
+}
+async function playClip(){
+ if(playSession){stopPlayback();return}
+ const item=activeMedia()[page];
+ if(!item?.asset.file)return;
+ if(innerWidth<=960)toggleView(true);
+ const control=new AbortController(),signal=control.signal;
+ playSession=control;playLabel(true);
+ const model=snapshot(),i=page;
+ let v;
+ try{
+  v=await videoFor(item.asset.file,signal);
+  await seek(v,item.start,signal);
+  if(signal.aborted)return;
+  await v.play();
+  const end=performance.now()+3000;
+  while(!signal.aborted&&performance.now()<end){
+   render(ctx,model,i,v);
+   if(v.ended||v.currentTime>=item.start+3)break;
+   await delay(40);
+  }
+ }catch{
+  if(!signal.aborted)toast('영상을 재생하지 못했어요. Chrome이나 Safari에서 다시 시도해 주세요.');
+ }finally{
+  freeVideo(v);
+  if(playSession===control){playSession=null;playLabel(false);preview()}
+ }
+}
+$('playPreview').onclick=$('playEdit').onclick=playClip;
+function paintMedia(c,item,frame,x,y,w,h,p){
+ const src=frame||item.still;
+ const sw=src.videoWidth||src.width,sh=src.videoHeight||src.height;
+ const ratio=item.fit==='cover'?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh);
+ const dw=sw*ratio,dh=sh*ratio;
+ const dx=x+(w-dw)/2,dy=y+(h-dh)/2;
+ const left=Math.max(dx,x),top=Math.max(dy,y),bw=Math.min(w,dw),bh=Math.min(h,dh);
+ const r=Math.min(36,bw/10,bh/10);
+ c.save();
+ c.beginPath();
+ if(c.roundRect)c.roundRect(left,top,bw,bh,r);else c.rect(left,top,bw,bh);
+ c.clip();c.fillStyle=p.bg;c.fillRect(left,top,bw,bh);
+ c.drawImage(src,dx,dy,dw,dh);
+ c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=7;c.stroke();
+ c.restore();
+}
+// 문구와 첨부 영역을 나누어 긴 글에도 사진이 가려지지 않도록 한다.
+function renderMediaBody(c,item,frame,p,info){
+ const {blog,card,reel,w,pad,lineY,title,body}=info;
+ const textX=pad,tw=blog?547:w-2*pad;
+ const top=reel?245:card?191:185;
+ const bottom=lineY-(reel?44:card?34:22);
+ const gap=title.trim()&&body.trim()?(reel?26:20):0;
+ const limit=(bottom-top)*(blog ? 1 : reel ? .49 : .53)-gap;
+ const heads=title.split('\n').length,lines=body.split('\n').length;
+ const maxHead=body.trim()?limit*Math.min(.66,Math.max(.36,heads/(heads+lines*.62))):limit;
+ const head=layout(c,title,tw,maxHead,blog?69:card?89:103,820,1.19,Math.max(2,heads));
+ const sub=layout(c,body,tw,limit-head.height,blog?41:card?47:54,540,1.38,Math.max(2,lines));
+ const textHeight=head.height+gap+sub.height;
+ const start=blog?top+(bottom-top-textHeight)/2:top;
+ if(textHeight){
+  c.fillStyle=p.accent;c.beginPath();
+  const bar=start-(reel?46:33);
+  if(c.roundRect)c.roundRect(textX,bar,88,12,6);else c.rect(textX,bar,88,12);
+  c.fill();
+  paintBlock(c,head,textX-3,start,p.ink,p.accent);
+  paintBlock(c,sub,textX,start+head.height+gap,p.sub);
+ }
+ if(blog){
+  const x=textHeight?pad+tw+34:pad;
+  paintMedia(c,item,frame,x,155,w-pad-x,bottom-155,p);
+ }else{
+  const y=textHeight?start+textHeight+(reel?46:31):top-28;
+  paintMedia(c,item,frame,pad,y,tw,bottom-y,p);
+ }
+ return Math.min(head.size,sub.size);
+}
 function pickPage(index){
+ stopPlayback();
  page=(index+5)%5;
  setPressed('pager',page);setPressed('editNav',page);
  [$('title').value,$('body').value]=slide();
- $('caption').textContent=topic.caption;
- $('hash').textContent=topic.hashtags;
+ mediaUI();syncPost();
  const links=[topic.source,topic.extra].filter(Boolean).map(key=>{
   const [title,url]=sources[key];return '<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+title+' '+icon('external')+'</a>';
  });
- if(topic.article)newsNote(topic);
+ if(topic===lesson)$('note').textContent='오늘의 수업 기록 · 각 장의 예시를 오늘 읽은 책, 질문, 활동으로 바꿔 주세요. 작성한 문구가 게시글에도 들어가요.';
+ else if(topic.article)newsNote(topic);
  else $('note').innerHTML=topic.title+'<br>'+(links.length?'교육부 자료 · '+links.join(' / '):
  topic.id==='trial'?'게시 전 무료 체험 운영 여부, 대상과 일정을 실제 수업에 맞게 확인하세요.':
  topic.category===categories[4]?'창업 상담용 태그와 연락처는 위에서 썬코치 예시를 눌러 적용할 수 있어요.':'교실 상황에 맞춰 예시 문구를 바꿔 보세요.');
@@ -1071,6 +1536,7 @@ $('editor').addEventListener('focusin',revealSlide);
 $('editor').addEventListener('input',revealSlide);
 $('editor').addEventListener('click',revealSlide);
 function toggleView(isPreview){
+ stopPlayback();
  if((document.body.dataset.view==='preview')===isPreview)return;
  if(isPreview)editOffset=scrollY;
  document.body.dataset.view=isPreview?'preview':'edit';
@@ -1287,7 +1753,7 @@ function applyFormat(f){
   canvas.width=f.width;canvas.height=f.height;
  }
 }
-function render(c,model,n){
+function render(c,model,n,frame=null){
  const p=palettes[model.theme], [title,body]=model.slides[n], [brand,footer]=model.brand;
  const {id,width:w,height:h}=model.format;
  const blog=id==='blog',card=id==='card',reel=id==='reel';
@@ -1319,10 +1785,14 @@ function render(c,model,n){
  c.textAlign='right';setFont(c,headerSize,700);c.fillStyle=p.sub;
  c.fillText(two(n+1)+' / 05',w-pad-2,headingY);
  c.textAlign='left';
+ const textWidth=w-pad*2;
+ let contentMin;
+ if(model.media?.[n]){
+  contentMin=renderMediaBody(c,model.media[n],frame,p,{blog,card,reel,w,pad,lineY,title,body});
+ }else{
  const headLines=title.split('\n').length,bodyLines=body.split('\n').length;
  let head,desc,start,artX=w/2,artY,illustration=0;
  const gap=title.trim()&&body.trim()?(reel?44:card?30:25):0;
- const textWidth=w-pad*2;
  if(reel){
   // 기존 9:16용 여백과 글자 크기 유지
   const titleRoom=Math.min(900,Math.max(410,1220*headLines/(headLines+bodyLines*.64)));
@@ -1375,17 +1845,33 @@ function render(c,model,n){
   c.save();c.translate(artX-540*illustration,artY);
   c.scale(illustration,illustration);illustrate(c,p,n);c.restore();
  }
+ contentMin=Math.min(head.size,desc.size);
+ }
  c.fillStyle=p.ink;c.globalAlpha=.2;c.fillRect(pad,lineY,textWidth,3);c.globalAlpha=1;
  const foot=layout(c,footer,textWidth,reel?135:card?98:88,reel?48:card?43:39,680,1.28,1);
  c.textAlign='center';
  paintBlock(c,foot,w/2,footY-foot.height/2,p.ink);
  c.restore();
- return Math.min(head.size,desc.size,tag.size,foot.size);
+ return Math.min(contentMin,tag.size,foot.size);
 }
 const canvas=$('canvas'),ctx=canvas.getContext('2d');
-const snapshot=()=>({theme,format,brand:brandValues(),slides:drafts.get(topic.id).map(pair=>pair.slice()),title:topic.title});
+$('editClassInfo').onclick=()=>{
+ $('brand').focus({preventScroll:true});
+ $('brand').select();
+ $('brand').scrollIntoView({block:'center'});
+};
+function outputBrand(){
+ const values=brandValues();
+ if(topic===lesson||activeMedia().some(Boolean)){
+  if(values[0].trim()===presets[0][0])values[0]='독서논술 교실';
+  if(values[1].trim()===presets[0][1])values[1]='수업 문의는 메시지로 남겨 주세요';
+ }
+ return values;
+}
+const snapshot=()=>({theme,format,brand:outputBrand(),slides:drafts.get(topic.id).map(pair=>pair.slice()),title:topic.title,media:activeMedia().map(m=>m?{...m}:null)});
 formats.forEach(f=>{
  const b=makeButton('formats','<span>'+f.label+'</span><small>'+f.ratio+'</small>',()=>{
+  stopPlayback();
   applyFormat(f);
   try{localStorage.setItem(formatKey,f.id)}catch{}
   preview();
@@ -1396,6 +1882,7 @@ formats.forEach(f=>{
 });
 applyFormat(format);
 function preview(){
+ syncPost();
  const smallest=render(ctx,snapshot(),page);
  canvas.setAttribute('aria-label',format.label+' '+(page+1)+'장 '+slide().join(' '));
  $('titleCount').textContent='('+slide()[0].length+'/100)';
@@ -1439,6 +1926,7 @@ function dispose(){
 $('dismiss').onclick=()=>$('exportBox').close();
 $('exportBox').onclose=()=>{if(!$('exportBox').open)dispose()};
 function openBox(label){
+ stopPlayback();
  dispose();
  $('boxTitle').textContent=label;
  const abort=new AbortController(), urls=[];
@@ -1586,6 +2074,7 @@ $('photos').onclick=async()=>{
    strip.append(a);
   }
   $('result').append(strip);
+  postActions();
   const share=shareButton(files,'사진 5장 공유·저장',status);
   status.textContent=share?'아래 공유 버튼을 누르고 사진 저장이나 원하는 앱을 선택하세요. 한 장씩 받으려면 사진을 누르세요.':'사진을 한 장씩 누르면 압축 없이 저장할 수 있어요. 길게 눌러 이미지 저장을 선택해도 됩니다.';
   if(!share)makeButton('result',icon('download')+'5장 연속 다운로드',async e=>{
@@ -1650,7 +2139,7 @@ async function encodeMovie(model,job,report){
  const surface=outputCanvas(model.format),context=surface.getContext('2d',{alpha:false});
  const config={width:surface.width,height:surface.height,codec:'avc1.420028',bitrate:5000000,framerate:fps,latencyMode:'realtime',avc:{format:'avc'}};
  const samples=[];
- let decoder,error;
+ let decoder,error,sourceVideo;
  const encoder=new VideoEncoder({
   output(chunk,meta){
    const description=meta?.decoderConfig?.description;
@@ -1662,10 +2151,17 @@ async function encodeMovie(model,job,report){
  try{
   encoder.configure(config);
   for(let slideNo=0;slideNo<5;slideNo++){
-   render(context,model,slideNo);
+   const item=model.media[slideNo];
+   if(item?.asset.file)sourceVideo=await videoFor(item.asset.file,job.signal);
+   else render(context,model,slideNo);
    for(let f=0;f<hold;f++){
     job.check();if(error)throw error;
     const index=slideNo*hold+f;
+    if(sourceVideo){
+     await seek(sourceVideo,clipTime(item,f/fps),job.signal);
+     job.check();
+     render(context,model,slideNo,sourceVideo);
+    }
     const frame=new VideoFrame(surface,{timestamp:Math.round(index*1000000/fps),duration:Math.round(1000000/fps)});
     try{encoder.encode(frame,{keyFrame:f===0})}finally{frame.close()}
     if(encoder.encodeQueueSize>=5){
@@ -1678,11 +2174,12 @@ async function encodeMovie(model,job,report){
     if(index%8===0){report(index/(hold*5));await delay(0)}
    }
    await encoder.flush();
+   freeVideo(sourceVideo);sourceVideo=null;
   }
   job.check();
   if(!decoder||samples.length!==5*hold||samples.some((s,i)=>i&&s.timestamp<=samples[i-1].timestamp))throw new Error('순서 확인 실패');
   return mp4File(samples,decoder,surface.width,surface.height,fps);
- }finally{if(encoder.state!=='closed')encoder.close();surface.width=surface.height=1}
+ }finally{freeVideo(sourceVideo);if(encoder.state!=='closed')encoder.close();surface.width=surface.height=1}
 }
 // WebCodecs를 쓸 수 없는 기기에서는 캔버스를 실시간 녹화한다.
 async function recordMovie(model,job,report){
@@ -1693,7 +2190,15 @@ async function recordMovie(model,job,report){
  render(context,model,0);
  const stream=surface.captureStream(24);
  let rec;
+ const videos=[];
  try{
+  for(const item of model.media){
+   job.check();
+   const v=item?.asset.file?await videoFor(item.asset.file,job.signal):null;
+   videos.push(v);
+   if(v)await seek(v,item.start,job.signal);
+  }
+  job.check();
   rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5000000});
   const chunks=[];
   let failed=false;
@@ -1702,6 +2207,7 @@ async function recordMovie(model,job,report){
    rec.onstop=resolve;
    rec.onerror=()=>{failed=true;resolve()};
   });
+  if(videos[0])await videos[0].play();
   rec.start();
   const start=performance.now();
   let current=0;
@@ -1711,7 +2217,12 @@ async function recordMovie(model,job,report){
    const elapsed=performance.now()-start;
    if(elapsed>=15000)break;
    const index=Math.floor(elapsed/3000);
-   if(index!==current){current=index;render(context,model,index)}
+   if(index!==current){
+    videos[current]?.pause();current=index;
+    if(videos[index])await videos[index].play();
+    else render(context,model,index);
+   }
+   if(videos[index])render(context,model,index,videos[index]);
    // 정지된 화면도 녹화기에 매 프레임 전달한다.
    context.fillStyle=palettes[model.theme].bg;context.fillRect(0,0,1,1);
    report(elapsed/15000);
@@ -1722,6 +2233,7 @@ async function recordMovie(model,job,report){
   return new Blob(chunks,{type:mimeType.split(';')[0]});
  }finally{
   if(rec&&rec.state!=='inactive')rec.stop();
+  videos.forEach(freeVideo);
   stream.getTracks().forEach(t=>t.stop());surface.width=surface.height=1;
  }
 }
@@ -1731,7 +2243,10 @@ $('movie').onclick=async()=>{
  if(palettes[model.theme].clay)await artReady;
  const status=message('5장을 한 장당 3초씩 무음 영상으로 만들어요.\n제작이 끝날 때까지 이 화면을 열어 두세요.');
  const meter=progressBar(100);
- const report=f=>{meter.value=Math.floor(f*100)};
+ const report=f=>{
+  meter.value=Math.floor(f*100);
+  if(model.media.some(s=>s?.asset.file))status.textContent='수업 영상을 넣고 있어요. '+meter.value+'% · 화면을 열어 두세요.';
+ };
  try{
   if(document.fonts)await Promise.race([document.fonts.ready,delay(1500)]);
   job.check();
@@ -1753,6 +2268,7 @@ $('movie').onclick=async()=>{
   if(ext==='webm')status.textContent+='\n이 기기에서는 WebM으로 저장돼요. MP4가 필요하면 최신 Chrome이나 Safari로 열어 보세요.';
   $('result').prepend(video);
   video.onerror=()=>{status.textContent='이 브라우저에서 미리보기를 열지 못했어요. 파일을 내려받아 확인하세요.'};
+  postActions();
   const share=shareButton([file],'영상 공유·저장',status);
   makeButton('result',icon('download')+'영상 다운로드 ('+ext.toUpperCase()+')',()=>saveFile(file,file.name),share?'btn':'btn primary');
   if(share)message('아이폰은 공유 메뉴에서 비디오 저장을 선택하세요.');
@@ -1760,7 +2276,8 @@ $('movie').onclick=async()=>{
  }catch(e){
   if(job.signal.aborted)return;
   meter.remove();
-  status.textContent=e.message==='unsupported'?'이 브라우저는 영상 제작을 지원하지 않아요. 링크를 복사해 최신 Chrome 또는 Safari에서 열어 주세요.':'영상을 완성하지 못했어요. 이 화면을 열어 둔 상태에서 다시 시도해 주세요.';
+  status.textContent=e.message==='unsupported'?'이 브라우저는 영상 제작을 지원하지 않아요. 링크를 복사해 최신 Chrome 또는 Safari에서 열어 주세요.':
+    model.media.some(s=>s?.asset.file)?'첨부 영상을 처리하지 못했어요. Chrome이나 Safari에서 재생되는 MP4로 바꾸고 다시 시도해 주세요.':'영상을 완성하지 못했어요. 이 화면을 열어 둔 상태에서 다시 시도해 주세요.';
   makeButton('result','다시 만들기',()=>{$('exportBox').close();$('movie').click()},'btn');
  }
 };
@@ -1794,25 +2311,28 @@ async function download(batch){
 }
 $('single').onclick=()=>download(false);
 $('all').onclick=()=>download(true);
-$('copy').onclick=async()=>{
- const content=topic.caption+'\n\n'+topic.hashtags;
+async function copyPost(){
+ const content=postText();
  try{
   await navigator.clipboard.writeText(content);
  }catch{
   const temp=document.createElement('textarea');
   temp.style.cssText='position:fixed;top:0;left:0;opacity:0';
-  temp.value=content;temp.readOnly=true;document.body.append(temp);
+  temp.value=content;temp.readOnly=true;($('exportBox').open?$('result'):document.body).append(temp);
   let copied=false;
   try{temp.select();temp.setSelectionRange(0,content.length);copied=document.execCommand('copy')}catch{}
   temp.remove();
   if(!copied){
+   if($('exportBox').open)return false;
+   togglePost(false);
    const selection=window.getSelection(),range=document.createRange();
    range.selectNodeContents($('copyArea'));selection.removeAllRanges();selection.addRange(range);
-   toast('자동 복사가 차단됐어요. 선택된 문구를 직접 복사해 주세요.');return;
+   toast('자동 복사가 차단됐어요. 선택된 문구를 직접 복사해 주세요.');return false;
   }
  }
- toast('캡션과 해시태그를 복사했어요.');
-};
+ return true;
+}
+$('copy').onclick=async()=>{if(await copyPost())toast('게시글과 해시태그를 복사했어요.')};
 </script>
 </body>
 </html>
