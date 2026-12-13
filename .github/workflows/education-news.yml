@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: 교육부 공개 보도자료 읽기
         run: python3 scripts/education_news.py "$RUNNER_TEMP/education.json"
       - name: 앱에서 읽는 소식 목록 갱신
